@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Open Source Mastery — Complete Contribution Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* ══════════════════════════════════════
+   TOKENS
+══════════════════════════════════════ */
+:root {
+  --up:    #1D9E75; --up-d: #0F6E56; --up-f: #E1F5EE;
+  --fk:    #D85A30; --fk-m: #F4845F; --fk-f: #FAECE7;
+  --cm:    #7F77DD; --cm-d: #534AB7; --cm-f: #EEEDFE;
+  --gd:    #BA7517;            --gd-f: #FAEEDA;
+  --bg:    #F6F8FA; --sf:  #FFFFFF; --sf2: #EEF0F4;
+  --tx:    #0D1117; --txm: #57606A;
+  --bd:    #D0D7DE; --cbg: #EFF1F3; --gl:  #C8D2DA;
+  --sh:    rgba(0,0,0,.09); --r: 10px;
+}
+[data-theme="dark"] {
+  --up-f: #081f16; --fk-f: #230e06; --cm-f: #141238; --gd-f: #1c1400;
+  --bg:  #0D1117; --sf:  #161B22; --sf2: #1C2128;
+  --tx:  #E6EDF3; --txm: #8B949E;
+  --bd:  #30363D; --cbg: #1C2128; --gl:  #30363D;
+  --sh:  rgba(0,0,0,.4);
+}
+/* ══════════════════════════════════════
+   BASE
+══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;scroll-padding-top:76px;}
+body{font-family:'Source Serif 4',Georgia,serif;background:var(--bg);color:var(--tx);line-height:1.8;font-size:16px;transition:background .3s,color .3s;}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;font-weight:700;line-height:1.2;color:var(--tx);}
+p{margin-bottom:1rem;}
+a{color:var(--up);text-decoration:none;}
+a:hover{text-decoration:underline;color:var(--up-d);}
+strong{font-weight:600;}
+ul,ol{padding-left:1.5rem;margin-bottom:1rem;}
+li{margin-bottom:.4rem;line-height:1.75;}
+code{font-family:'JetBrains Mono',monospace;font-size:.84em;background:var(--cbg);padding:.15em .4em;border-radius:4px;color:var(--cm);}
+pre{font-family:'JetBrains Mono',monospace;background:var(--cbg);border:1px solid var(--bd);border-radius:var(--r);padding:1.25rem;overflow-x:auto;font-size:.875rem;line-height:1.75;margin:1.5rem 0;color:var(--tx);}
+pre code{background:none;padding:0;color:inherit;font-size:inherit;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px;}
+
+/* ══════════════════════════════════════
+   PROGRESS BAR
+══════════════════════════════════════ */
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--up),var(--cm),var(--fk));z-index:9999;pointer-events:none;transition:width .1s linear;}
+
+/* ══════════════════════════════════════
+   HEADER — overflow:visible so portal renders outside
+══════════════════════════════════════ */
+#hdr{
+  position:fixed;top:0;left:0;right:0;height:60px;z-index:300;
+  display:flex;align-items:center;padding:0 1.25rem;gap:.875rem;
+  background:rgba(22,27,34,.92);border-bottom:1px solid var(--bd);
+}
+[data-theme="light"] #hdr{background:rgba(255,255,255,.92);}
+
+/* Logo */
+.logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:.5rem;color:var(--tx);white-space:nowrap;flex-shrink:0;cursor:pointer;user-select:none;}
+.logo:hover{text-decoration:none;}
+
+/* Search */
+#sw{flex:1;max-width:350px;position:relative;}
+#si{
+  width:100%;background:var(--cbg);border:1px solid var(--bd);border-radius:8px;
+  padding:.4rem 2.5rem .4rem 2.1rem;font-size:.8rem;color:var(--tx);
+  font-family:'Space Grotesk',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+#si:focus{border-color:var(--up);box-shadow:0 0 0 3px var(--up-f);}
+#si::placeholder{color:var(--txm);}
+.sico{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);color:var(--txm);display:flex;align-items:center;pointer-events:none;z-index:1;}
+.skbd{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:.58rem;background:var(--sf2);border:1px solid var(--bd);border-radius:4px;padding:.1rem .35rem;color:var(--txm);pointer-events:none;}
+
+/* Search portal — FIXED, outside header stacking context entirely */
+#sp{
+  position:fixed;z-index:9998;background:var(--sf);
+  border:1px solid var(--bd);border-radius:var(--r);
+  box-shadow:0 16px 48px var(--sh);max-height:420px;overflow-y:auto;
+  display:none;min-width:280px;
+}
+#sp.open{display:block;}
+.sp-hdr{padding:.55rem 1rem;border-bottom:1px solid var(--bd);font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--txm);text-transform:uppercase;letter-spacing:.08em;}
+.sri{padding:.7rem 1rem;cursor:pointer;border-bottom:1px solid var(--bd);transition:background .12s;}
+.sri:last-child{border-bottom:none;}
+.sri:hover,.sri.act{background:var(--sf2);}
+.sri-t{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.875rem;color:var(--tx);margin-bottom:.2rem;}
+.sri-m{font-size:.7rem;color:var(--txm);display:flex;align-items:center;gap:.4rem;}
+.sri-tp{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .3rem;border-radius:3px;background:var(--cbg);}
+.sri-sn{font-size:.775rem;color:var(--txm);margin-top:.25rem;line-height:1.5;}
+.sri mark{background:var(--up-f);color:var(--up);border-radius:2px;padding:0 2px;font-style:normal;}
+.sp-empty{padding:1.5rem;text-align:center;color:var(--txm);font-size:.875rem;}
+
+/* Header right */
+#hr{display:flex;align-items:center;gap:.375rem;margin-left:auto;}
+.ibtn{width:34px;height:34px;border-radius:8px;border:1px solid var(--bd);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--txm);transition:all .2s;flex-shrink:0;}
+.ibtn:hover{background:var(--sf2);color:var(--tx);border-color:var(--up);}
+.hbtn{display:none;}
+@media(max-width:1024px){.hbtn{display:flex;}}
+.hl{display:block;width:17px;height:2px;background:currentColor;border-radius:1px;}
+
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:250;}
+#ov.on{display:block;}
+#sb{
+  position:fixed;top:60px;left:0;bottom:0;width:256px;
+  background:var(--sf);border-right:1px solid var(--bd);
+  overflow-y:auto;z-index:260;transition:transform .28s ease;
+  padding:1rem 0 4rem;
+}
+@media(max-width:1024px){#sb{transform:translateX(-100%);}#sb.open{transform:translateX(0);}}
+.sb-lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--txm);text-transform:uppercase;letter-spacing:.1em;padding:.75rem 1.125rem .3rem;}
+.gnav{padding:0 .625rem;}
+.gmod{display:flex;align-items:flex-start;cursor:pointer;border-radius:8px;transition:background .15s;padding:.05rem 0;}
+.gmod:hover{background:var(--sf2);}
+.gcol{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:30px;}
+.gdot{width:11px;height:11px;border-radius:50%;border:2px solid var(--gl);background:var(--sf);flex-shrink:0;margin-top:14px;transition:all .25s;}
+.gline{width:2px;flex:1;background:var(--gl);min-height:10px;}
+.gbody{padding:.6rem .4rem .6rem 0;flex:1;min-width:0;}
+.gnum{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--txm);letter-spacing:.05em;}
+.gname{font-family:'Space Grotesk',sans-serif;font-size:.825rem;font-weight:500;color:var(--tx);transition:color .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gmod.act .gdot{border-color:var(--up);background:var(--up);box-shadow:0 0 0 3px var(--up-f);}
+.gmod.act .gnum{color:var(--up-d);}
+.gmod.act .gname{color:var(--up);font-weight:600;}
+.gsubs{margin:0 0 .25rem 30px;}
+.gsub{font-size:.75rem;color:var(--txm);padding:.22rem .6rem;cursor:pointer;border-radius:6px;transition:all .15s;border-left:2px solid var(--bd);margin-left:.5rem;}
+.gsub:hover{color:var(--up);background:var(--sf2);border-color:var(--up);}
+
+/* ══════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════ */
+#mw{margin-left:256px;padding-top:60px;min-height:100vh;}
+@media(max-width:1024px){#mw{margin-left:0;}}
+.c{max-width:760px;margin:0 auto;padding:0 1.75rem;}
+
+/* ══════════════════════════════════════
+   INTRO HERO
+══════════════════════════════════════ */
+#intro{padding:4rem 1.75rem 3rem;max-width:760px;margin:0 auto;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--up);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:.6rem;}
+.eyebrow::before{content:'';display:inline-block;width:22px;height:2px;background:var(--up);}
+.h1{font-size:2.875rem;font-weight:700;line-height:1.1;margin-bottom:1.25rem;}
+@media(max-width:600px){.h1{font-size:2.1rem;}}
+.at{color:var(--up);}
+.af{color:var(--fk);}
+.ac{color:var(--cm);}
+.sub{font-size:1.025rem;color:var(--txm);max-width:580px;line-height:1.85;margin-bottom:2.5rem;}
+
+/* OSS definition box */
+.ossbox{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:1.75rem;margin:2rem 0;}
+.ossbox-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.6rem;}
+.ossbox p{color:var(--txm);font-size:.9375rem;margin-bottom:.75rem;line-height:1.8;}
+.ossbox p:last-of-type{margin-bottom:.75rem;}
+.oss-tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.75rem;}
+.otag{font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:.2rem .6rem;border-radius:5px;border:1px solid var(--bd);color:var(--txm);background:var(--cbg);}
+
+/* Four freedoms */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin:2rem 0;}
+@media(max-width:560px){.fg{grid-template-columns:1fr;}}
+.fc{padding:1.125rem;background:var(--sf);border:1px solid var(--bd);border-radius:12px;transition:border-color .2s,transform .2s;}
+.fc:hover{border-color:var(--up);transform:translateY(-2px);}
+.fc-ico{font-size:1.375rem;margin-bottom:.5rem;}
+.fc-t{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:.3rem;}
+.fc-d{font-size:.825rem;color:var(--txm);line-height:1.65;}
+
+/* Timeline */
+.tl{margin:2rem 0;position:relative;padding-left:2rem;}
+.tl::before{content:'';position:absolute;left:.75rem;top:0;bottom:0;width:2px;background:var(--bd);}
+.tli{position:relative;margin-bottom:1.5rem;}
+.tldot{position:absolute;left:-1.75rem;top:.35rem;width:10px;height:10px;border-radius:50%;border:2px solid var(--up);background:var(--sf);}
+.tly{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--up);font-weight:500;margin-bottom:.2rem;}
+.tle{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.875rem;margin-bottom:.2rem;}
+.tld{font-size:.825rem;color:var(--txm);line-height:1.6;}
+
+/* Stats */
+.sbar{display:flex;flex-wrap:wrap;gap:0;background:var(--sf);border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin:2rem 0;}
+.stat{flex:1;min-width:110px;padding:1.125rem;text-align:center;border-right:1px solid var(--bd);}
+.stat:last-child{border-right:none;}
+.sn{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;color:var(--up);}
+.sl{font-size:.72rem;color:var(--txm);margin-top:.2rem;line-height:1.4;}
+
+/* Learning paths */
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:2rem 0;}
+@media(max-width:560px){.pg{grid-template-columns:1fr;}}
+.pc{padding:1.25rem;border-radius:12px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;transition:all .2s;}
+.pc:hover{border-color:var(--up);transform:translateY(-2px);box-shadow:0 6px 20px var(--sh);}
+.plbl{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--txm);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem;}
+.pt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:.4rem;}
+.pd{font-size:.82rem;color:var(--txm);line-height:1.6;}
+.pm{margin-top:.875rem;display:flex;flex-wrap:wrap;gap:.35rem;}
+.mb{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.15rem .45rem;border-radius:4px;border:1px solid var(--bd);color:var(--txm);background:var(--cbg);}
+
+/* ══════════════════════════════════════
+   MODULES
+══════════════════════════════════════ */
+.ms{padding:3.25rem 1.75rem;max-width:760px;margin:0 auto;}
+.ms+.ms{border-top:1px solid var(--bd);}
+.mey{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--txm);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem;}
+.mey::before{content:'';display:inline-block;width:20px;height:2px;background:currentColor;}
+.mt{font-size:1.875rem;font-weight:700;margin-bottom:.6rem;}
+.mi{font-size:1rem;color:var(--txm);max-width:620px;margin-bottom:2.5rem;line-height:1.85;}
+.st{font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:700;margin:2.5rem 0 1rem;padding-bottom:.5rem;border-bottom:1px solid var(--bd);scroll-margin-top:80px;}
+.sst{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:600;margin:1.75rem 0 .75rem;}
+
+/* Callouts */
+.cal{border-radius:var(--r);padding:1.125rem 1.375rem;margin:1.5rem 0;border-left:4px solid;}
+.cal-t{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.84rem;margin-bottom:.45rem;display:flex;align-items:center;gap:.45rem;}
+.cal p{margin-bottom:0;font-size:.9125rem;line-height:1.75;}
+.cal p+p{margin-top:.5rem;}
+.tip{background:var(--up-f);border-color:var(--up);}
+.tip .cal-t{color:var(--up);}
+.inf{background:var(--cm-f);border-color:var(--cm);}
+.inf .cal-t{color:var(--cm);}
+.wrn{background:var(--gd-f);border-color:var(--gd);}
+.wrn .cal-t{color:var(--gd);}
+.dng{background:var(--fk-f);border-color:var(--fk);}
+.dng .cal-t{color:var(--fk);}
+
+/* Tables */
+.tw{overflow-x:auto;margin:1.5rem 0;border-radius:var(--r);border:1px solid var(--bd);}
+table{width:100%;border-collapse:collapse;font-size:.875rem;}
+thead{background:var(--sf2);}
+th{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.74rem;text-align:left;padding:.7rem 1rem;color:var(--txm);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bd);}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--bd);vertical-align:top;line-height:1.6;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--sf2);}
+.yes{color:var(--up);font-weight:700;}
+.no{color:var(--fk);}
+.cnd{color:var(--gd);}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:.875rem;margin:1.5rem 0;}
+.sc{display:flex;gap:.875rem;padding:1.125rem 1.25rem;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);transition:all .2s;}
+.sc:hover{border-color:var(--up);box-shadow:0 2px 12px var(--sh);}
+.sn2{width:30px;height:30px;border-radius:8px;background:var(--up-f);color:var(--up);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb2{flex:1;}
+.st2{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.9375rem;margin-bottom:.25rem;}
+.sd{font-size:.875rem;color:var(--txm);line-height:1.65;}
+
+/* Diagrams */
+.diag{background:var(--sf2);border:1px solid var(--bd);border-radius:12px;padding:1.5rem;margin:2rem 0;overflow-x:auto;}
+.dlbl{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--txm);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem;}
+.ftri{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.75rem;padding:1rem 0;}
+.fn{padding:.875rem 1.25rem;border-radius:10px;border:2px solid;text-align:center;min-width:125px;}
+.fnt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.875rem;margin-bottom:.2rem;}
+.fns{font-size:.7rem;opacity:.75;font-family:'JetBrains Mono',monospace;}
+.fn.up2{border-color:var(--up);color:var(--up);background:var(--up-f);}
+.fn.fk2{border-color:var(--fk);color:var(--fk);background:var(--fk-f);}
+.fn.lc{border-color:var(--cm);color:var(--cm);background:var(--cm-f);}
+.farr{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:0 .5rem;}
+.farl{width:34px;height:2px;background:var(--bd);position:relative;}
+.farl::after{content:'▶';position:absolute;right:-7px;top:-6px;font-size:.55rem;color:var(--bd);}
+.farlbl{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--txm);}
+
+/* Commit anatomy */
+.cbox{font-family:'JetBrains Mono',monospace;font-size:.875rem;line-height:2.2;padding:1.5rem;background:var(--cbg);border-radius:var(--r);border:1px solid var(--bd);margin:1.5rem 0;}
+.ct{color:var(--fk);} .csc{color:var(--txm);} .csp{color:var(--gd);}
+.cd{color:var(--up);} .cb{color:var(--txm);font-size:.8rem;} .cf{color:var(--cm);font-size:.8rem);}
+.clbl{display:inline-block;font-size:.58rem;background:var(--sf);border:1px solid var(--bd);border-radius:4px;padding:.1rem .35rem;color:var(--txm);vertical-align:middle;margin-left:.5rem;}
+
+/* License spectrum */
+.lsp{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--up),var(--gd),var(--fk));margin:1rem 0 .4rem;}
+.llbl{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--txm);margin-bottom:1.5rem;}
+
+/* Checklist */
+.cl{list-style:none;padding:0;margin:1rem 0;}
+.cli{display:flex;align-items:flex-start;gap:.75rem;padding:.55rem 0;border-bottom:1px solid var(--bd);}
+.cli:last-child{border-bottom:none;}
+.clck{width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:.7rem;color:transparent;user-select:none;}
+.cli.done .clck{background:var(--up);border-color:var(--up);color:#fff;}
+.cli.done .cltx{text-decoration:line-through;color:var(--txm);}
+.cltx{font-size:.9375rem;line-height:1.65;}
+
+/* Templates */
+.tbl2{background:var(--cbg);border:1px solid var(--bd);border-radius:var(--r);margin:1.5rem 0;}
+.thdr{padding:.7rem 1rem;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;}
+.ttl{font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--txm);}
+.cbtn{font-family:'Space Grotesk',sans-serif;font-size:.72rem;padding:.25rem .7rem;border-radius:6px;border:1px solid var(--bd);background:var(--sf);color:var(--txm);cursor:pointer;transition:all .2s;}
+.cbtn:hover,.cbtn.ok{background:var(--up-f);color:var(--up);border-color:var(--up);}
+.tbody{padding:1.25rem;font-family:'JetBrains Mono',monospace;font-size:.795rem;line-height:1.85;white-space:pre-wrap;color:var(--tx);}
+
+/* Glossary */
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;margin:1.5rem 0;}
+@media(max-width:560px){.gg{grid-template-columns:1fr;}}
+.gi{padding:1rem;background:var(--sf);border:1px solid var(--bd);border-radius:8px;}
+.gt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.85rem;color:var(--cm);margin-bottom:.3rem;}
+.gd2{font-size:.8rem;color:var(--txm);line-height:1.6;}
+
+/* Program cards */
+.prog{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;}
+@media(max-width:580px){.prog{grid-template-columns:1fr;}}
+.pcard{padding:1.25rem;background:var(--sf);border:1px solid var(--bd);border-radius:12px;transition:all .2s;}
+.pcard:hover{border-color:var(--up);transform:translateY(-2px);box-shadow:0 6px 20px var(--sh);}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;gap:.5rem;}
+.pname{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;}
+.pstip{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.2rem .55rem;border-radius:4px;background:var(--up-f);color:var(--up);white-space:nowrap;flex-shrink:0;}
+.pdesc{font-size:.85rem;color:var(--txm);line-height:1.65;margin-bottom:.75rem;}
+.pmeta{display:flex;flex-wrap:wrap;gap:.4rem;}
+.ptag{font-size:.7rem;color:var(--txm);padding:.15rem .45rem;background:var(--sf2);border-radius:4px;border:1px solid var(--bd);}
+.plink{display:inline-block;margin-top:.75rem;font-family:'Space Grotesk',sans-serif;font-size:.8rem;font-weight:600;color:var(--up);}
+
+/* Link grid — fixed for 8.4 */
+.lg2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.875rem;margin:1.25rem 0 1.75rem;}
+.lcard{padding:1rem;background:var(--sf);border:1px solid var(--bd);border-radius:8px;text-decoration:none;display:block;transition:all .2s;}
+.lcard:hover{border-color:var(--up);transform:translateY(-2px);box-shadow:0 4px 14px var(--sh);text-decoration:none;}
+.lc-n{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.875rem;color:var(--tx);margin-bottom:.2rem;}
+.lc-u{font-family:'JetBrains Mono',monospace;font-size:.67rem;color:var(--up);margin-bottom:.35rem;}
+.lc-d{font-size:.775rem;color:var(--txm);line-height:1.55;}
+
+/* Contributor path */
+.cpath{display:flex;align-items:flex-start;overflow-x:auto;padding:.5rem 0;margin:1.5rem 0;}
+.cpstep{flex:1;min-width:90px;text-align:center;position:relative;padding:.5rem .25rem;}
+.cpstep::after{content:'→';position:absolute;right:-9px;top:24px;color:var(--bd);font-size:1.1rem;}
+.cpstep:last-child::after{display:none;}
+.cpico{width:46px;height:46px;border-radius:12px;margin:0 auto .5rem;display:flex;align-items:center;justify-content:center;font-size:1.25rem;}
+.cpn{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.77rem;}
+.cph{font-size:.7rem;color:var(--txm);margin-top:.2rem;line-height:1.4;}
+
+/* Two-col */
+.twoc{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+@media(max-width:560px){.twoc{grid-template-columns:1fr;}}
+.ibox{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:1.125rem;}
+.ibox-t{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.875rem;margin-bottom:.5rem;}
+.ibox p{font-size:.85rem;color:var(--txm);margin:0;line-height:1.65;}
+
+/* Red flags */
+.rfl{list-style:none;padding:0;margin:1rem 0;}
+.rfi{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--bd);font-size:.9375rem;}
+.rfi:last-child{border-bottom:none;}
+.rfic{color:var(--fk);margin-top:1px;flex-shrink:0;}
+
+/* Animations */
+.fi{opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease;}
+.fi.vis{opacity:1;transform:translateY(0);}
+.fis>*{opacity:0;transform:translateY(14px);transition:opacity .4s ease,transform .4s ease;}
+
+/* Footer + scroll top */
+footer{border-top:1px solid var(--bd);padding:2.5rem 2rem;text-align:center;color:var(--txm);font-size:.875rem;margin-left:256px;}
+@media(max-width:1024px){footer{margin-left:0;}}
+footer a{color:var(--up);}
+#stbtn{position:fixed;bottom:1.5rem;right:1.5rem;width:42px;height:42px;border-radius:10px;background:var(--sf);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--txm);z-index:80;opacity:0;pointer-events:none;transition:all .3s;box-shadow:0 4px 16px var(--sh);}
+#stbtn.vis{opacity:1;pointer-events:all;}
+#stbtn:hover{background:var(--up-f);color:var(--up);border-color:var(--up);}
+kbd{font-family:'JetBrains Mono',monospace;font-size:.75em;background:var(--sf2);border:1px solid var(--bd);border-bottom-width:2px;padding:.1em .4em;border-radius:4px;color:var(--txm);}
+hr{border:none;border-top:1px solid var(--bd);margin:2rem 0;}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- Search portal — body-level, outside ANY stacking context -->
+<div id="sp"></div>
+
+<!-- ══ HEADER ══ -->
+<header id="hdr">
+  <button class="ibtn hbtn" id="hmbtn" aria-label="Menu">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span class="hl"></span><span class="hl"></span><span class="hl"></span>
+    </div>
+  </button>
+
+  <!-- SVG Logo: git commit graph -->
+  <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg width="26" height="28" viewBox="0 0 26 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+      <line x1="9" y1="3" x2="9" y2="25" stroke="#30363D" stroke-width="2" stroke-linecap="round"/>
+      <line x1="9" y1="10" x2="19" y2="18" stroke="#30363D" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="9"  cy="5"  r="3.5" fill="#1D9E75"/>
+      <circle cx="9"  cy="14" r="3.5" fill="#7F77DD"/>
+      <circle cx="19" cy="20" r="3.5" fill="#D85A30"/>
+      <circle cx="9"  cy="23" r="3.5" fill="#1D9E75" opacity=".5"/>
+    </svg>
+    <span>OSS Mastery</span>
+  </div>
+
+  <!-- Search -->
+  <div id="sw">
+    <span class="sico">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+    </span>
+    <input id="si" type="text" placeholder="Search anything…" autocomplete="off" spellcheck="false"/>
+    <span class="skbd">Ctrl+K</span>
+  </div>
+
+  <div id="hr">
+    <button class="ibtn" id="tmbtn" title="Toggle theme">
+      <svg id="imoon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+      </svg>
+      <svg id="isun" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div id="ov"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<nav id="sb">
+  <div class="sb-lbl">Navigation</div>
+  <div class="gnav" id="gnav"></div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<div id="mw">
+
+<!-- ════════════ INTRO ════════════ -->
+<section id="intro" data-module="0">
+<div class="eyebrow">Complete Reference · 2026 Edition</div>
+<h1 class="h1">Open Source<br><span class="at">Mastery</span> <span class="af">Guide</span></h1>
+<p class="sub">From understanding why open source exists, to getting paid to contribute — every concept, command, unwritten rule, and career move. Built for developers who want to do this right, not just fast.</p>
+
+<div class="ossbox fi" id="what-is-oss">
+  <div class="ossbox-title">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    What is Open Source?
+  </div>
+  <p><strong>Open source software (OSS)</strong> is software whose source code is publicly available — anyone can read it, modify it, and distribute their version. Unlike proprietary software (where only the company can see or change the code), OSS is transparent by design.</p>
+  <p>Think of proprietary software like a restaurant: they give you the dish but keep the recipe locked away. Open source is like a recipe book — you get the dish <em>and</em> the recipe, so you can cook it yourself, adjust the spices, and share your version with anyone in the world.</p>
+  <p>The term "open source" was coined in 1998, but the practice dates to the early days of computing, when code was freely shared between universities. Richard Stallman formalised the philosophy in 1983 with the GNU Project, arguing that software users deserve control over their tools — not the other way around. Today, open source powers virtually everything in the technology industry.</p>
+  <div class="oss-tags">
+    <span class="otag">Linux (OS kernel)</span><span class="otag">PostgreSQL (database)</span>
+    <span class="otag">React (UI library)</span><span class="otag">VS Code (editor)</span>
+    <span class="otag">Python (language)</span><span class="otag">Kubernetes (infra)</span>
+    <span class="otag">Git (version control)</span><span class="otag">Firefox (browser)</span>
+  </div>
+</div>
+
+<h3 class="st" id="s0-freedoms">The Four Freedoms</h3>
+<p>The Free Software Foundation defines four freedoms that make software truly "free" (as in freedom, not price). These are the philosophical backbone of the entire open source movement — every license, every governance model, every contribution process traces back to these principles:</p>
+<div class="fg fis">
+  <div class="fc"><div class="fc-ico">🔓</div><div class="fc-t">Freedom 0 — Use</div><div class="fc-d">Run the program for any purpose, without restriction. You shouldn't need anyone's permission to use software you've obtained.</div></div>
+  <div class="fc"><div class="fc-ico">📖</div><div class="fc-t">Freedom 1 — Study</div><div class="fc-d">Read the source code and understand how the program works. Access to the source is what "open source" actually means.</div></div>
+  <div class="fc"><div class="fc-ico">🔄</div><div class="fc-t">Freedom 2 — Share</div><div class="fc-d">Distribute copies of the software to help others. If you find a useful program, you can pass it on freely — no royalties, no restrictions.</div></div>
+  <div class="fc"><div class="fc-ico">✏️</div><div class="fc-t">Freedom 3 — Improve</div><div class="fc-d">Modify the program and release your improvements publicly. This is what makes OSS collaborative — your fix benefits everyone downstream.</div></div>
+</div>
+
+<h3 class="st" id="s0-history">A Brief History</h3>
+<div class="tl fi">
+  <div class="tli"><div class="tldot"></div><div class="tly">1983</div><div class="tle">GNU Project — Richard Stallman</div><div class="tld">Stallman launches GNU at MIT to build a completely free Unix-like OS. He writes the GPL license — the legal backbone of open source. The free software movement begins.</div></div>
+  <div class="tli"><div class="tldot"></div><div class="tly">1991</div><div class="tle">Linux Kernel — Linus Torvalds</div><div class="tld">A Finnish student posts: "I'm doing a (free) operating system (just a hobby, won't be big and professional…)". That hobby now powers 97% of the world's top 500 supercomputers, every Android phone, and all major cloud platforms.</div></div>
+  <div class="tli"><div class="tldot"></div><div class="tly">1998</div><div class="tle">"Open Source" term coined — OSI founded</div><div class="tld">When Netscape open-sources Navigator, a meeting in Palo Alto coins "open source" as a business-friendly alternative to "free software." The Open Source Initiative (OSI) is founded. The modern OSS movement begins.</div></div>
+  <div class="tli"><div class="tldot"></div><div class="tly">2005</div><div class="tle">Git — Linus Torvalds (again)</div><div class="tld">After a dispute with a proprietary version control tool, Linus builds Git in 10 days. It becomes the universal language of OSS collaboration — every contribution workflow in this guide is built on top of it.</div></div>
+  <div class="tli"><div class="tldot"></div><div class="tly">2008</div><div class="tle">GitHub launches</div><div class="tld">GitHub adds a social layer to Git — pull requests, forks, stars, issues. OSS contribution goes from email patches to a unified platform. The barrier to contributing drops dramatically.</div></div>
+  <div class="tli"><div class="tldot"></div><div class="tly">2018</div><div class="tle">Microsoft acquires GitHub for $7.5B</div><div class="tld">Microsoft — once publicly hostile to OSS ("Linux is a cancer" — Steve Ballmer, 2001) — pays $7.5 billion for GitHub. A total reversal, signalling that open source had won the software industry.</div></div>
+  <div class="tli"><div class="tldot"></div><div class="tly">2023–Now</div><div class="tle">OSS powers the AI era</div><div class="tld">PyTorch, TensorFlow, Hugging Face Transformers, LangChain, Llama — the entire foundation of modern AI/ML is open source. The next wave of builders are contributing to these tools right now.</div></div>
+</div>
+
+<div class="sbar fi">
+  <div class="stat"><div class="sn">420M+</div><div class="sl">Repositories on GitHub</div></div>
+  <div class="stat"><div class="sn">100M+</div><div class="sl">Developer accounts</div></div>
+  <div class="stat"><div class="sn">90%</div><div class="sl">Fortune 500 use OSS</div></div>
+  <div class="stat"><div class="sn">97%</div><div class="sl">Cloud runs on Linux</div></div>
+  <div class="stat"><div class="sn">27M+</div><div class="sl">Lines in Linux kernel</div></div>
+</div>
+
+<div class="cal inf fi">
+  <div class="cal-t">🌍 What Open Source Powers Right Now</div>
+  <p>Your phone runs Linux (Android). Your browser is based on Chromium (open source). The servers behind every major website run Nginx or Apache (open source). Databases: PostgreSQL, MySQL, Redis (all open source). Your editor: VS Code (open source). The language running most AI research: Python (open source). Machine learning frameworks: PyTorch, TensorFlow (open source). There is no part of modern software infrastructure that doesn't depend on open source.</p>
+</div>
+
+<h3 class="st" id="s0-paths">How to Use This Guide</h3>
+<p>Eight modules — you don't have to read them all in order. Choose the path that matches where you are right now:</p>
+<div class="pg">
+  <div class="pc" onclick="scrollTo2('module-1')">
+    <div class="plbl">// Path A</div>
+    <div class="pt">🚀 Complete Beginner</div>
+    <div class="pd">Never contributed before. Start here. You'll understand OSS fundamentals, set up your tools, find your first project, and make your first PR step by step.</div>
+    <div class="pm"><span class="mb">01 Foundations</span><span class="mb">02 Toolchain</span><span class="mb">03 Finding</span><span class="mb">04 Lifecycle</span><span class="mb">06 Comms</span></div>
+  </div>
+  <div class="pc" onclick="scrollTo2('module-4')">
+    <div class="plbl">// Path B</div>
+    <div class="pt">⚡ Already Contributing</div>
+    <div class="pd">You've made PRs. Now sharpen the process, learn the unwritten rules, and find programs that pay you to contribute.</div>
+    <div class="pm"><span class="mb">04 Lifecycle</span><span class="mb">05 Beyond Code</span><span class="mb">07 Level Up</span><span class="mb">08 Toolkit</span></div>
+  </div>
+</div>
+</section>
+
+<!-- ════════════ MODULE 01 ════════════ -->
+<section class="ms" id="module-1" data-module="1">
+<div class="c">
+<div class="mey">Module 01</div>
+<h2 class="mt">Foundations</h2>
+<p class="mi">Now that you understand what OSS is, this module covers the legal and structural foundations you need before contributing to any project: what licenses mean in practice, and how communities make decisions. Ignore these and you risk contributing illegally, or to a project whose constraints you don't understand.</p>
+
+<h3 class="st" id="s1-licenses">1.1 Understanding Licenses</h3>
+<p>Every repository needs a license. Without one, the code is legally "all rights reserved" by default — even if the source is public on GitHub, you have <em>no legal right</em> to use, copy, or modify it. The license is the contract that tells you what you're allowed to do with someone else's code — and what you must do in return.</p>
+<p>There are two major license families. <strong>Permissive licenses</strong> (MIT, Apache 2.0, BSD) let you do almost anything — use commercially, modify, keep your modifications private. <strong>Copyleft licenses</strong> (GPL, AGPL) require that if you distribute modified versions, you must also release your modifications under the same license. This "viral" property is by design — it ensures the ecosystem stays open.</p>
+
+<div class="diag fi">
+  <div class="dlbl">// License spectrum — most permissive to strongest copyleft</div>
+  <div class="lsp"></div>
+  <div class="llbl"><span>← Permissive (MIT, BSD)</span><span>Apache 2.0</span><span>Copyleft (GPL, AGPL) →</span></div>
+</div>
+
+<div class="tw fi">
+<table>
+<thead><tr><th>License</th><th>Commercial?</th><th>Modify?</th><th>Must Share?</th><th>Patent Grant?</th><th>Used By</th></tr></thead>
+<tbody>
+<tr><td><strong>MIT</strong></td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="no">✗ No</td><td class="no">✗ No</td><td>React, Rails, Node.js</td></tr>
+<tr><td><strong>Apache 2.0</strong></td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="no">✗ No</td><td class="yes">✓ Explicit</td><td>Kubernetes, Swift, Android</td></tr>
+<tr><td><strong>BSD 3-Clause</strong></td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="no">✗ No</td><td class="no">✗ No</td><td>Go stdlib, FreeBSD, NumPy</td></tr>
+<tr><td><strong>GPL v3</strong></td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Same license</td><td class="yes">✓ Explicit</td><td>Linux kernel, Git, GIMP</td></tr>
+<tr><td><strong>AGPL v3</strong></td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Even SaaS</td><td class="yes">✓ Explicit</td><td>Grafana, Nextcloud, MongoDB</td></tr>
+<tr><td><strong>LGPL</strong></td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="cnd">Library only</td><td class="yes">✓ Explicit</td><td>GNU C Library, Qt</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="cal inf fi">
+  <div class="cal-t">ℹ️ GPL vs AGPL — the crucial difference</div>
+  <p><strong>GPL</strong> requires sharing modifications when you <em>distribute</em> software. But if you run GPL code as a web service, users access it through their browser without "receiving" a copy — so you don't have to share. Companies like Google exploited this loophole heavily with services built on GPL software.</p>
+  <p><strong>AGPL</strong> closes this. Even running AGPL software as a network service counts as "distribution," so you must publish your source. This is why MongoDB and Grafana switched to AGPL — to prevent cloud providers from offering their software as a paid service without contributing improvements back.</p>
+</div>
+
+<h4 class="sst">Quick License Decision Tree</h4>
+<pre>Want maximum adoption (anyone can use for anything)?
+├── Worried about patent claims?   → Apache 2.0
+└── No patent concern?             → MIT
+
+Want derivatives to stay open?
+├── Library (linked, not embedded)? → LGPL
+└── Full application?
+    ├── SaaS/network use must share? → AGPL v3
+    └── Only binary distribution?    → GPL v3
+
+Academic / BSD-tradition project?   → BSD 3-Clause</pre>
+<p>Use <a href="https://choosealicense.com" target="_blank">choosealicense.com</a> for interactive guidance and <a href="https://tldrlegal.com" target="_blank">tl;drLegal</a> for plain-English summaries of any license.</p>
+
+<h3 class="st" id="s1-governance">1.2 Governance Models</h3>
+<p>Every OSS project has a governance model — an explicit or implicit structure that decides who can merge code, set the roadmap, and resolve conflicts. Understanding governance tells you who to talk to, which decisions are up for debate, and why certain requests will never be accepted regardless of code quality.</p>
+<div class="twoc fis">
+  <div class="ibox"><div class="ibox-t">🧑‍💻 BDFL</div><p>One person has final authority over all decisions. Fast, coherent, but fragile. <em>Examples: Linus Torvalds (Linux). Python used this under Guido van Rossum until 2018 when he stepped down.</em></p></div>
+  <div class="ibox"><div class="ibox-t">🏛️ Foundation / Committee</div><p>Non-profit holds trademarks; technical decisions by elected committee. More democratic, more resilient, but slower. <em>Examples: Apache Software Foundation, Eclipse Foundation, Python Software Foundation.</em></p></div>
+  <div class="ibox"><div class="ibox-t">🏢 Corporate-Backed</div><p>A company funds and controls direction but accepts contributions within that direction. Risk: company can pivot, monetise, or abandon. <em>Examples: React (Meta), VS Code (Microsoft), Angular (Google).</em></p></div>
+  <div class="ibox"><div class="ibox-t">🌐 Community / Meritocracy</div><p>Contributors earn access through consistent quality over time. No formal hierarchy beyond earned trust. <em>Examples: Debian, Rust (increasingly foundation-backed), many smaller projects.</em></p></div>
+</div>
+
+<div class="cal wrn fi">
+  <div class="cal-t">⚠️ Governance determines what can be merged</div>
+  <p>A corporate-backed project can reject an excellent feature because it conflicts with the company's roadmap. A BDFL project can pivot based on one person's weekend preference. A foundation project may require a 3-month RFC before implementation begins. Know the model before investing significant time in a large contribution.</p>
+</div>
+
+<h3 class="st" id="s1-why">1.3 Why Contribute?</h3>
+<p>Be honest about your motivation. The reason matters because it determines whether you sustain the habit when it gets hard.</p>
+<div class="steps fis">
+  <div class="sc"><div class="sn2">1</div><div class="sb2"><div class="st2">Real-world code at scale</div><div class="sd">Tutorial projects are toy-sized. Production OSS repos are massive, battle-tested, built by some of the best engineers alive. Reading how PostgreSQL handles concurrent transactions or how React's reconciler works is an education money cannot buy. You learn faster from excellent code than from writing mediocre code.</div></div></div>
+  <div class="sc"><div class="sn2">2</div><div class="sb2"><div class="st2">A permanently visible portfolio</div><div class="sd">Every merged PR is a public permanent record. Your code, your communication style, your problem-solving — all visible to any employer worldwide. Companies like Cloudflare, Stripe, and Vercel have documented histories of hiring contributors they noticed through OSS work.</div></div></div>
+  <div class="sc"><div class="sn2">3</div><div class="sb2"><div class="st2">Pay a debt you owe</div><div class="sd">Every tool you use daily was built by someone on their spare time. When you fix a bug in a project you depend on, you're not doing anyone a favour — you're paying a debt to people who built the infrastructure your work runs on.</div></div></div>
+  <div class="sc"><div class="sn2">4</div><div class="sb2"><div class="st2">Build a global professional network</div><div class="sd">OSS reputation is portable across companies and borders. A strong GitHub profile with meaningful contributions is recognised by hiring managers worldwide. More importantly, you build relationships with engineers who remember and reference you throughout your career.</div></div></div>
+  <div class="sc"><div class="sn2">5</div><div class="sb2"><div class="st2">Get paid — directly</div><div class="sd">Google Summer of Code ($1,650–$6,600), Outreachy ($7,000), LFX Mentorship, GitHub Sponsors, Open Collective — there are now multiple channels where significant OSS contributions translate directly into income. Module 07 covers all active programs for 2026.</div></div></div>
+</div>
+</div>
+</section>
+
+<!-- ════════════ MODULE 02 ════════════ -->
+<section class="ms" id="module-2" data-module="2">
+<div class="c">
+<div class="mey">Module 02</div>
+<h2 class="mt">Toolchain Setup</h2>
+<p class="mi">Open source contribution happens through Git and GitHub. You need the fork-clone-upstream triangle to feel automatic, branch discipline to be a reflex, and a handful of commands at muscle-memory level. Everything else you can look up.</p>
+
+<h3 class="st" id="s2-triangle">2.1 The Fork Triangle</h3>
+<p>The single most important mental model in OSS is the <strong>three-way relationship</strong> between the original project, your copy on GitHub, and your working copy on your machine. Getting this confused causes most beginner mistakes — pushing to the wrong remote, committing to main, losing changes when syncing.</p>
+
+<div class="diag fi">
+  <div class="dlbl">// The Fork Triangle — every contribution flows through this structure</div>
+  <div class="ftri">
+    <div class="fn up2"><div class="fnt">⬆ Upstream</div><div class="fns">github.com/original/repo</div></div>
+    <div class="farr"><div class="farl"></div><div class="farlbl">git fork</div></div>
+    <div class="fn fk2"><div class="fnt">⑂ Your Fork</div><div class="fns">github.com/you/repo</div></div>
+    <div class="farr"><div class="farl"></div><div class="farlbl">git clone</div></div>
+    <div class="fn lc"><div class="fnt">💻 Local Clone</div><div class="fns">~/projects/repo</div></div>
+  </div>
+  <p style="text-align:center;font-size:.8rem;color:var(--txm);margin-top:.75rem">You push changes to <em>your fork</em>. You open a PR from your fork → upstream. You never push directly to upstream.</p>
+</div>
+
+<pre># 1. Fork on GitHub (Fork button, top-right of the upstream repo page)
+
+# 2. Clone YOUR fork — not the original
+git clone git@github.com:YOU/REPO.git && cd REPO
+
+# 3. Add upstream as a second remote
+git remote add upstream git@github.com:ORIGINAL/REPO.git
+
+# 4. Verify both remotes exist
+git remote -v
+# origin    git@github.com:YOU/REPO.git (fetch/push)
+# upstream  git@github.com:ORIGINAL/REPO.git (fetch/push)</pre>
+
+<h3 class="st" id="s2-commands">2.2 Essential Git Commands</h3>
+<div class="tw fi">
+<table>
+<thead><tr><th>Command</th><th>What it does</th><th>When to use it</th></tr></thead>
+<tbody>
+<tr><td><code>git fetch upstream</code></td><td>Downloads latest changes from the original project. Does NOT modify your files yet — just updates remote-tracking branches.</td><td>Before starting any new work</td></tr>
+<tr><td><code>git merge upstream/main</code></td><td>Merges fetched upstream changes into your current branch. Now your files are actually updated.</td><td>After fetching, to sync your main</td></tr>
+<tr><td><code>git checkout -b feat/42-feature</code></td><td>Creates a new branch AND switches to it. The <code>-b</code> flag means "create new." Never work directly on main.</td><td>Every time you start new work</td></tr>
+<tr><td><code>git add -p</code></td><td>Stages changes interactively, chunk by chunk. Lets you review exactly what you're committing. Much safer than <code>git add .</code></td><td>Before every commit</td></tr>
+<tr><td><code>git diff --staged</code></td><td>Shows what's already staged for the next commit. Your final check before running git commit.</td><td>After git add, before git commit</td></tr>
+<tr><td><code>git rebase upstream/main</code></td><td>Replays your commits on top of the latest upstream tip. Cleaner than merging — no "Merge commit" noise in history.</td><td>Before opening a PR, to resolve conflicts</td></tr>
+<tr><td><code>git push origin feat/your-feature</code></td><td>Pushes your branch to YOUR fork on GitHub. This is what makes GitHub show the "Compare and Pull Request" button.</td><td>When ready to open a PR</td></tr>
+<tr><td><code>git log --oneline --graph --all</code></td><td>Visual tree of your entire commit history — see all branches, where HEAD is, how branches relate to each other.</td><td>To understand history or debug branch issues</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="st" id="s2-branches">2.3 Branch Strategy</h3>
+<p>Simple rule: <strong>never commit directly to main.</strong> If you commit to main in your fork, it diverges from upstream's main. When you try to sync later, you'll have merge conflicts on your own main branch — a mess that often requires re-forking entirely. Every unit of work gets its own branch.</p>
+<pre># Format: type/issue-number-description (kebab-case)
+feat/graceful-shutdown           # new feature (no linked issue)
+feat/42-graceful-shutdown        # new feature tied to issue #42
+fix/null-pointer-in-auth         # bug fix
+fix/123-crash-empty-token        # bug fix for issue #123
+docs/update-api-examples         # documentation only
+test/add-auth-unit-tests         # adding tests
+refactor/extract-db-helper       # restructuring, no behaviour change
+chore/upgrade-go-1-23            # dependency or tooling update</pre>
+
+<h3 class="st" id="s2-sync">2.4 Syncing Your Fork</h3>
+<p>The upstream project doesn't wait for you. Sync before starting new work and at least once a week on long features. Let your fork drift and you'll eventually face painful conflicts.</p>
+<pre>git checkout main
+git fetch upstream
+git merge upstream/main   # now your main = upstream's main
+git push origin main      # update your fork on GitHub too
+
+# If your feature branch has fallen behind:
+git checkout feat/your-feature
+git rebase upstream/main  # replays your commits on latest upstream</pre>
+
+<h3 class="st" id="s2-tools">2.5 Power Tools</h3>
+<div class="steps fis">
+  <div class="sc"><div class="sn2">gh</div><div class="sb2"><div class="st2">GitHub CLI — <a href="https://cli.github.com" target="_blank">cli.github.com</a></div><div class="sd">Eliminates the browser for most GitHub actions. <code>gh pr create</code> opens a PR without leaving your terminal. <code>gh issue list --label "good first issue"</code> finds beginner issues. <code>gh pr checkout 42</code> checks out any PR locally. Once you use it, you won't go back.</div></div></div>
+  <div class="sc"><div class="sn2">🦥</div><div class="sb2"><div class="st2">lazygit — terminal UI for Git</div><div class="sd">Keyboard-driven terminal UI that makes staging hunks, resolving conflicts, interactive rebasing, and cherry-picking visual and fast. Especially valuable when managing complex rebases on large feature branches.</div></div></div>
+  <div class="sc"><div class="sn2">🔍</div><div class="sb2"><div class="st2">GitLens (VS Code)</div><div class="sd">Shows inline git blame for every line, lets you compare branches, explore file history, and search commits — all without leaving your editor. Essential for navigating a large, unfamiliar codebase where you need to understand <em>why</em> code was written a certain way.</div></div></div>
+</div>
+<div class="cal tip fi">
+  <div class="cal-t">🔑 Set up SSH keys first — do this once, forget passwords forever</div>
+  <p>Run: <code>ssh-keygen -t ed25519 -C "you@example.com"</code>. Add the public key to GitHub under Settings → SSH and GPG keys. Then clone repos using SSH (<code>git@github.com:...</code>) instead of HTTPS. No more passwords, no more expired tokens mid-contribution.</p>
+</div>
+</div>
+</section>
+
+<!-- ════════════ MODULE 03 ════════════ -->
+<section class="ms" id="module-3" data-module="3">
+<div class="c">
+<div class="mey">Module 03</div>
+<h2 class="mt">Finding Your Project</h2>
+<p class="mi">The wrong project costs you months. You spend weeks in a codebase, open a PR, and hear nothing — because the project is abandoned, hostile to newcomers, or the maintainers are already building exactly what you just coded. Twenty minutes of due diligence prevents all of this.</p>
+
+<h3 class="st" id="s3-filters">3.1 The Five Filters</h3>
+<div class="steps fis">
+  <div class="sc"><div class="sn2">1</div><div class="sb2"><div class="st2">Language you know (or are actively learning)</div><div class="sd">Contributing means navigating an existing codebase you didn't write — already hard. If you're simultaneously learning the language, you're learning the language, the framework, the domain, the project conventions, AND how to use Git. Five hard things at once. Pick a language where you can at least read and reason about unfamiliar code.</div></div></div>
+  <div class="sc"><div class="sn2">2</div><div class="sb2"><div class="st2">Domain you genuinely care about</div><div class="sd">You'll read a lot of code you didn't write, in an area you may not know deeply. Genuine interest in what the project does keeps you going when things get hard. Fake interest burns out the moment contribution stops being easy.</div></div></div>
+  <div class="sc"><div class="sn2">3</div><div class="sb2"><div class="st2">Active development</div><div class="sd">Last commit within 30 days. Issues getting responses within 2 weeks. PRs being merged. Check "Closed PRs" — if the most recent closed PRs are from 8 months ago, the project is in slow decline. Your contribution will sit in a queue indefinitely.</div></div></div>
+  <div class="sc"><div class="sn2">4</div><div class="sb2"><div class="st2">Welcoming culture</div><div class="sd">Read 10–15 issue and PR comment threads from the last 3 months. How do maintainers respond to beginners? One hostile response to a newcomer is a signal about the community, not an outlier. You can't change culture from outside; choose a better one.</div></div></div>
+  <div class="sc"><div class="sn2">5</div><div class="sb2"><div class="st2">Appropriate scale</div><div class="sd">Monorepos with 500,000 lines of code are intimidating for first contributions. Medium-sized projects (1k–50k lines) give you enough structure to learn from without being overwhelmed. You need enough context to navigate the codebase without needing to understand the whole system.</div></div></div>
+</div>
+
+<h3 class="st" id="s3-health">3.2 Project Health Checklist</h3>
+<p>Go through this for any project you're seriously considering. Click to check off as you go:</p>
+<ul class="cl">
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>Last commit within 30 days</strong> — anything older signals reduced maintainer availability</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>Open issues exist</strong> — means the project acknowledges problems and community engagement</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>Recent PRs are being merged</strong> — check "Closed" PRs; some should show "merged" within the last month</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>CONTRIBUTING.md exists</strong> — shows the maintainers care about making contribution accessible</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>CODE_OF_CONDUCT.md exists</strong> — signals a community with explicit behaviour standards</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>Recognised OSI license is present</strong> — MIT, Apache 2.0, GPL, BSD, etc. No license = can't legally contribute</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>Tests exist</strong> — shows engineering discipline; also your safety net when you make changes</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>"good first issue" label is used</strong> — maintainers actively curate beginner-accessible tasks</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>Maintainer tone is respectful in comments</strong> — read 10 issue threads from the last 3 months</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx"><strong>Can build and run locally in under an hour</strong> — try it; if you can't, most others can't either</span></li>
+</ul>
+
+<h3 class="st" id="s3-redflags">3.3 Red Flags — Walk Away</h3>
+<ul class="rfl fi">
+  <li class="rfi"><span class="rfic">🚩</span><strong>Last commit older than 6 months</strong> — the project is in maintenance mode or abandoned. PRs will sit in a queue indefinitely.</li>
+  <li class="rfi"><span class="rfic">🚩</span><strong>PRs sit open for months with no response</strong> — there's no review bandwidth. Your work will go nowhere.</li>
+  <li class="rfi"><span class="rfic">🚩</span><strong>Maintainer is dismissive or hostile</strong> — a signal of culture, not an outlier. It will happen to you.</li>
+  <li class="rfi"><span class="rfic">🚩</span><strong>No license file</strong> — legally "all rights reserved." You have no right to contribute.</li>
+  <li class="rfi"><span class="rfic">🚩</span><strong>All issues closed as "won't fix" with no explanation</strong> — not open to community input.</li>
+  <li class="rfi"><span class="rfic">🚩</span><strong>No tests at all</strong> — no safety net; your change might break things with no way to detect it.</li>
+  <li class="rfi"><span class="rfic">🚩</span><strong>Toxic language anywhere in the community</strong> — a CoC that isn't enforced is decoration.</li>
+</ul>
+
+<h3 class="st" id="s3-discovery">3.4 Discovery Platforms</h3>
+<div class="lg2">
+  <a class="lcard" href="https://goodfirstissue.dev" target="_blank"><div class="lc-n">Good First Issue</div><div class="lc-u">goodfirstissue.dev</div><div class="lc-d">Curated beginner-friendly issues across hundreds of active repos. Filter by language. Updated daily.</div></a>
+  <a class="lcard" href="https://up-for-grabs.net" target="_blank"><div class="lc-n">Up For Grabs</div><div class="lc-u">up-for-grabs.net</div><div class="lc-d">Projects that explicitly label tasks for new contributors. Searchable by tech stack.</div></a>
+  <a class="lcard" href="https://codetriage.com" target="_blank"><div class="lc-n">CodeTriage</div><div class="lc-u">codetriage.com</div><div class="lc-d">Subscribe and get a daily email with issues from your favourite repos. Great for habit-building.</div></a>
+  <a class="lcard" href="https://github.com/MunGell/awesome-for-beginners" target="_blank"><div class="lc-n">Awesome for Beginners</div><div class="lc-u">github.com/MunGell</div><div class="lc-d">Curated list of beginner-friendly OSS projects organised by programming language.</div></a>
+  <a class="lcard" href="https://firsttimersonly.com" target="_blank"><div class="lc-n">First Timers Only</div><div class="lc-u">firsttimersonly.com</div><div class="lc-d">Issues specifically created for absolute beginners — step-by-step guidance included in the issue itself.</div></a>
+  <a class="lcard" href="https://github.com/explore" target="_blank"><div class="lc-n">GitHub Explore</div><div class="lc-u">github.com/explore</div><div class="lc-d">Personalised recommendations. Also try: github.com/topics/good-first-issue</div></a>
+</div>
+<div class="cal tip fi">
+  <div class="cal-t">💡 The easiest entry point: tools you already use</div>
+  <p>Found a bug in ESLint? Missing feature in Prettier? Confusing error in FastAPI? That's your entry point. You understand the expected behaviour, have a real use case, and are motivated by genuine frustration — not resume-building. The best first contribution is one you personally needed.</p>
+</div>
+</div>
+</section>
+
+<!-- ════════════ MODULE 04 ════════════ -->
+<section class="ms" id="module-4" data-module="4">
+<div class="c">
+<div class="mey">Module 04 — Core Module</div>
+<h2 class="mt">The Contribution Lifecycle</h2>
+<p class="mi">Seven phases. Most beginners skip the first three and go directly to code. That's why their PRs get ignored, rejected, or closed. Follow all seven, in order, every single time — until each phase is a reflex.</p>
+
+<div class="cal inf fi">
+  <div class="cal-t">ℹ️ The ratio nobody tells beginners</div>
+  <p>In a well-run OSS contribution, <strong>writing code is roughly 40% of the total effort</strong>. The other 60%: reading documentation, communicating with maintainers, writing issues, writing tests, writing PR descriptions, and responding to review feedback. Approach OSS as communication work with code as the output — not coding work with communication as the overhead.</p>
+</div>
+
+<h3 class="st" id="s4-phase0">Phase 0 — Due Diligence</h3>
+<p>Before touching any code, read three specific files. This takes 20–30 minutes. Skipping it causes many beginners to have their PRs rejected for reasons that were documented all along.</p>
+<div class="steps fis">
+  <div class="sc"><div class="sn2">R1</div><div class="sb2"><div class="st2">README.md — understand the project</div><div class="sd">Read fully, not skim. Understand what problem this project solves, who uses it, and how it fits in the ecosystem. You need to speak the project's language to write a meaningful contribution. A PR that misunderstands what the project does is closed immediately.</div></div></div>
+  <div class="sc"><div class="sn2">R2</div><div class="sb2"><div class="st2">CONTRIBUTING.md — read the rules</div><div class="sd">Every project has different contribution rules. Some require a signed CLA before any PR is accepted. Some require tests before implementation. Some have CI checks that must pass. Some require PRs to reference an issue. This file defines all of that. Ignore it and you'll violate the rules on your very first PR.</div></div></div>
+  <div class="sc"><div class="sn2">R3</div><div class="sb2"><div class="st2">CODE_OF_CONDUCT.md — know the social contract</div><div class="sd">The community's social contract. The most common unintentional violations: dismissive language, implying others are incompetent, and treating code review as personal criticism. Tone in written async communication is easy to get wrong — read this to understand the standard expected in this specific community.</div></div></div>
+  <div class="sc"><div class="sn2">R4</div><div class="sb2"><div class="st2">Join the community channel</div><div class="sd">Most active projects have Discord, Slack, or Matrix. Join it. Read 2 weeks of history. You'll learn what's actively being built, what's already planned, and what was rejected last month. This 20-minute investment prevents weeks of wasted work on something that's already in progress.</div></div></div>
+</div>
+
+<h3 class="st" id="s4-phase1">Phase 1 — The Issue</h3>
+<p>You do not go from reading docs to writing code. The step between them — which most beginners skip — is the issue. Every contribution should trace to an issue, either one that exists or one you create.</p>
+
+<h4 class="sst">Finding and Claiming an Existing Issue</h4>
+<p>Filter issues by <code>label:good-first-issue</code> or <code>label:help-wanted</code>. Read the full issue <em>and</em> all comments. Check if someone is already working on it. Then — before writing a line of code — comment: <em>"I'd like to work on this. My planned approach is [brief]. Still available?"</em> Wait for a maintainer to confirm. This prevents parallel work by two contributors on the same problem.</p>
+
+<h4 class="sst">Creating a Proposal Issue (when no issue exists)</h4>
+<p>Found a bug or want a feature with no existing issue? Create a <strong>proposal issue first</strong>. The most common reason PRs are closed: "this doesn't align with our roadmap." The proposal issue surfaces that rejection in 2 days, before you spend a week coding. Here is the template to use:</p>
+
+<div class="tbl2 fi">
+<div class="thdr"><span class="ttl">proposal-issue-template.md</span><button class="cbtn" onclick="copyTpl(this,'tp1')">Copy</button></div>
+<div class="tbody" id="tp1">## 🔖 Proposal — [What you want to add/fix]
+
+**Type:** [ ] Bug Fix  [ ] Feature  [ ] Performance  [ ] Documentation
+
+---
+
+### Problem Statement
+<!--
+Describe the current behaviour and why it's a problem.
+Be specific. The maintainer should immediately understand what's broken.
+Include error messages, logs, or exact reproduction steps.
+-->
+
+### Proposed Solution (High Level — No Code Yet)
+<!--
+What you want to implement and why you chose this approach.
+This is a proposal — do NOT paste code here.
+-->
+
+### Implementation Plan
+<!--
+Rough steps you plan to take. Helps maintainers understand scope before approving.
+1. Create function in /pkg/...
+2. Add lifecycle management
+3. Write unit tests in /test/...
+-->
+
+### Alternatives Considered
+<!--
+Other approaches you thought about and why you ruled them out.
+This shows you've done the thinking — builds trust.
+-->
+
+### Questions for Maintainers
+<!--
+Things you're uncertain about that maintainers know better.
+Ask BEFORE implementing — not in the PR review.
+- "Does this align with the project's current direction?"
+- "Are there existing patterns in the codebase I should follow?"
+- "Should this be a new package or integrated into existing X?"
+-->
+
+### Environment
+- Language/Runtime version:
+- OS:
+- Relevant dependency versions:
+
+---
+**Next step:** Waiting for feedback before writing any code.</div>
+</div>
+
+<div class="cal wrn fi">
+  <div class="cal-t">⚠️ The proposal issue is protection, not bureaucracy</div>
+  <p>Getting "not aligned with our roadmap" on an issue costs 2 days and 15 minutes of writing. Getting it on a finished PR costs a week of coding. The proposal issue is a free, zero-risk early validation step — treat it that way.</p>
+</div>
+
+<h3 class="st" id="s4-phase2">Phase 2 — Local Setup</h3>
+<p>Maintainer has confirmed your issue. Now set up your environment. Don't start this before confirmation.</p>
+<pre># 1. Fork on GitHub (Fork button, top-right of the upstream repo)
+# 2. Clone YOUR fork
+git clone git@github.com:YOU/REPO.git && cd REPO
+# 3. Add upstream
+git remote add upstream git@github.com:ORIGINAL/REPO.git
+# 4. Create your branch BEFORE touching anything
+git checkout -b feat/42-graceful-shutdown
+# 5. Install dependencies (exact command in CONTRIBUTING.md)
+# 6. Build the project — confirm it compiles BEFORE any changes
+# 7. Run ALL existing tests — they must PASS before you touch anything
+npm test  |  go test ./...  |  pytest  |  cargo test</pre>
+
+<div class="cal dng fi">
+  <div class="cal-t">🚫 Never commit directly to main</div>
+  <p>If you commit to main in your fork, it diverges from upstream. Syncing later creates merge conflicts on your own main branch — often requiring a full re-fork. Every unit of work, no matter how small, gets its own feature branch. Every time. No exceptions.</p>
+</div>
+
+<h3 class="st" id="s4-phase3">Phase 3 — Implementation</h3>
+<h4 class="sst">Match the existing code style</h4>
+<p>Spend the first 30 minutes reading files adjacent to where you'll make changes. Look at variable naming, spacing, how functions are structured, how errors are handled, how comments are written. Your code should look like it was written by the same person who wrote the surrounding code. A good contribution is invisible — reviewers shouldn't be able to tell which lines are yours without checking the blame.</p>
+<h4 class="sst">One PR = one concern</h4>
+<p>A PR that adds a feature, fixes an unrelated bug, and reformats some code is three PRs bundled into one nightmare for the reviewer. Keep each PR to a single logical change. If you spot a bug while working on your feature, open a separate issue and fix it in a separate PR. This isn't more work — it's faster, because each PR gets focused, independent review.</p>
+<h4 class="sst">Write tests alongside your changes</h4>
+<p>A contribution without tests asks the maintainer to take your word that the code works. Tests tell reviewers <em>what your code is supposed to do</em> and prove it does that. Look at 3–4 existing test files and model yours on them — the patterns will be obvious. If the project uses TDD, write tests first.</p>
+
+<div class="cal tip fi">
+  <div class="cal-t">💡 Using AI tools in 2026 — the rule is simple</div>
+  <p>Check CONTRIBUTING.md for AI policy before using Copilot, ChatGPT, or Claude for contributions. Even where AI is allowed: <strong>never submit code you can't explain.</strong> Reviewers will ask why you made specific choices. "The AI wrote it" is not an answer. Use AI to accelerate work you understand — never to generate work you'll submit without comprehending it.</p>
+</div>
+
+<h3 class="st" id="s4-phase4">Phase 4 — The Perfect Commit</h3>
+<p>Your commit messages are permanent historical record. Future developers will read them to understand <em>why</em> code changed — the diff shows what, commits must show why.</p>
+
+<div class="diag fi">
+  <div class="dlbl">// Conventional Commits anatomy — the industry standard</div>
+  <div class="cbox">
+<span class="ct">feat</span><span class="csc">(</span><span class="csp">auth</span><span class="csc">)</span><span class="csc">:</span> <span class="cd">add graceful shutdown with context lifecycle</span> <span class="clbl">← type(scope): description</span>
+
+<span class="cb">Implement OS signal handling to allow in-flight requests to</span>  <span class="clbl">← optional body</span>
+<span class="cb">complete before shutdown. Prevents data loss during deployments.</span>
+<span class="cb">Adds configurable timeout (default 30s) before forcing exit.</span>
+
+<span class="cf">Closes #42</span>  <span class="clbl">← GitHub auto-closes issue when PR merges</span>
+<span class="cf">Co-authored-by: Jane Doe &lt;jane@example.com&gt;</span></div>
+</div>
+
+<div class="tw fi">
+<table>
+<thead><tr><th>Type</th><th>When to use it</th><th>SemVer effect</th></tr></thead>
+<tbody>
+<tr><td><code>feat</code></td><td>New feature visible to users</td><td>Minor bump</td></tr>
+<tr><td><code>fix</code></td><td>Bug fix</td><td>Patch bump</td></tr>
+<tr><td><code>docs</code></td><td>Documentation only — no code change</td><td>None</td></tr>
+<tr><td><code>test</code></td><td>Adding or correcting tests, no production code change</td><td>None</td></tr>
+<tr><td><code>refactor</code></td><td>Code restructure with no behaviour change</td><td>None</td></tr>
+<tr><td><code>perf</code></td><td>Performance improvement</td><td>Patch bump</td></tr>
+<tr><td><code>ci</code></td><td>CI/CD configuration changes</td><td>None</td></tr>
+<tr><td><code>chore</code></td><td>Dependency updates, build scripts, tooling</td><td>None</td></tr>
+<tr><td><code>BREAKING CHANGE</code></td><td>In footer — backwards-incompatible API change</td><td>Major bump</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Commit rules to memorise:</strong> Present tense imperative ("add feature" not "added feature"). No capital letter at start, no period at end. Description under 72 characters — anything longer goes in the body. One logical change per commit (atomic). Include <code>Closes #NNN</code> in the footer to auto-close the issue on merge.</p>
+
+<h3 class="st" id="s4-phase5">Phase 5 — The Perfect Pull Request</h3>
+<p>Your PR description is your first impression. Poor description = slow review and lots of clarification questions. Great description = fast review because the reviewer has all context without asking anything.</p>
+
+<div class="tbl2 fi">
+<div class="thdr"><span class="ttl">pull-request-description-template.md</span><button class="cbtn" onclick="copyTpl(this,'tp2')">Copy</button></div>
+<div class="tbody" id="tp2">## What does this PR do?
+<!--
+1-3 sentences. Be specific.
+"Fixes a crash" is much less useful than:
+"Fixes a NullPointerException in session middleware when the
+Authorization header is present but empty (empty string vs null)."
+-->
+
+Closes #___   ← ALWAYS link to the issue
+
+---
+
+## Why this approach?
+<!--
+Key implementation decisions. If you considered alternatives, say so.
+This prevents "why didn't you just do X" review comments.
+-->
+
+---
+
+## How was it tested?
+- [ ] Unit tests added (see `tests/auth_test.go`)
+- [ ] Full test suite passes: `go test ./...`
+- [ ] Manual testing: [what you did, what you expected, what happened]
+
+## Screenshots / Demo
+<!-- Delete if no UI changes -->
+
+---
+
+## Pre-submission
+- [ ] Code matches project style conventions
+- [ ] Linter / formatter run and passing
+- [ ] CONTRIBUTING.md read and followed
+- [ ] This PR addresses exactly one thing</div>
+</div>
+
+<h4 class="sst">Draft PRs — use them for early feedback</h4>
+<p>If your implementation is in progress but you want early architectural validation, open a <strong>Draft PR</strong>. GitHub has a dedicated option when opening a PR. It signals: "I'm not done, don't merge yet, but comment on the approach." This is valuable when you're uncertain about the direction and want to validate before spending more time building in the wrong direction.</p>
+
+<h3 class="st" id="s4-phase6">Phase 6 — Surviving the Review</h3>
+<p>Your PR is open. The reviewer will almost never merge it on the first pass — this is normal. "Changes requested" is not rejection. The maintainer is investing time to make your code better. Treat it that way.</p>
+<div class="steps fis">
+  <div class="sc"><div class="sn2">💬</div><div class="sb2"><div class="st2">Address every comment — without exception</div><div class="sd">When you make a change based on feedback, reply to that specific comment confirming what you changed and why. If you disagree, explain with evidence or reasoning. Unresolved threads look like you missed them — adding another round trip to an already slow process.</div></div></div>
+  <div class="sc"><div class="sn2">🔁</div><div class="sb2"><div class="st2">Add new commits after review — don't force push</div><div class="sd">After initial review, add new commits for changes rather than amending history. The reviewer can use GitHub's "Show changes since last review" to see exactly what changed without re-reading everything. Exception: check CONTRIBUTING.md — some projects prefer squash-on-merge and expect amended history.</div></div></div>
+  <div class="sc"><div class="sn2">❓</div><div class="sb2"><div class="st2">Ask for clarification when feedback is unclear</div><div class="sd">"Could you clarify what you mean by 'not idiomatic here'? I want to match the convention correctly." is an excellent response. Guessing what a reviewer means and implementing it wrong wastes both parties' time and adds another round trip.</div></div></div>
+  <div class="sc"><div class="sn2">🚫</div><div class="sb2"><div class="st2">Never abandon silently — it's the most damaging thing you can do</div><div class="sd">If life gets busy, say so: "I won't be able to continue this for 3 weeks — feel free to reassign." Ghosting a PR that a maintainer invested review time in is the most damaging thing you can do for your reputation in that community. OSS communities are smaller than they look and maintainers remember.</div></div></div>
+</div>
+
+<h3 class="st" id="s4-phase7">Phase 7 — After Merge</h3>
+<p>Your PR is merged. Best feeling in software. Three cleanup steps, then find the next issue immediately while the codebase is fresh in your mind.</p>
+<pre>git checkout main
+git fetch upstream && git merge upstream/main  # sync main
+git push origin main                            # update fork on GitHub
+
+# Delete the feature branch
+git branch -d feat/42-graceful-shutdown
+git push origin --delete feat/42-graceful-shutdown</pre>
+</div>
+</section>
+
+<!-- ════════════ MODULE 05 ════════════ -->
+<section class="ms" id="module-5" data-module="5">
+<div class="c">
+<div class="mey">Module 05</div>
+<h2 class="mt">Beyond Code</h2>
+<p class="mi">OSS contribution does not mean writing code. Many of the highest-impact contributions involve no implementation at all — and non-code contributions are usually easier entry points when you're still learning an unfamiliar codebase.</p>
+
+<h3 class="st" id="s5-docs">5.1 Documentation</h3>
+<p>Documentation is permanently underfunded in every OSS project. Most projects have READMEs referencing old API versions, tutorials with outdated screenshots, and missing guides for edge cases every third user hits. A fix that prevents 500 developers from spending an hour debugging a confusing error message is worth more than a minor performance optimisation most users will never notice.</p>
+<p>Documentation contribution types: fixing typos (excellent first contribution — always welcome, low risk), updating code examples to match the current API, writing how-to guides for common use cases, adding function-level comments to public APIs, improving onboarding guides for new contributors, and creating Architecture Decision Records (ADRs) that explain why major decisions were made.</p>
+<div class="cal wrn fi"><div class="cal-t">⚠️ Typo-fixing for its own sake damages your reputation</div><p>Fixing typos in projects you actually use: legitimate and always welcome. Opening dozens of trivial README edits on unrelated projects to pad your contribution graph: maintainers see this immediately and it marks you as chasing metrics. Fix real things in projects you actually use.</p></div>
+
+<h3 class="st" id="s5-triage">5.2 Issue Triage</h3>
+<p>As projects grow, maintainers can't respond to every issue. Triage contributors help by: reproducing reported bugs to confirm they're real, adding correct labels, requesting missing information from reporters ("Can you share a minimal reproduction?"), identifying and linking duplicate issues, and testing whether old issues still exist in the latest version. Triage requires solid project understanding — making it an excellent way to <em>learn</em> a codebase deeply before making code contributions.</p>
+
+<h3 class="st" id="s5-translation">5.3 Translations</h3>
+<p>Most OSS projects start English-only. If you're fluent in another language, translating documentation or locale files opens the project to entire new audiences. Projects like VS Code, React, and Nextcloud have dedicated translation teams. This is particularly valuable if you're not yet confident in the project's codebase — high-value, low-risk, no code required.</p>
+
+<h3 class="st" id="s5-design">5.4 Design, UX & Community</h3>
+<p>Design skills are genuinely rare in OSS and highly valued. UI inconsistencies, poor colour contrast (accessibility), confusing information architecture, unintuitive workflows — all contribution opportunities. Even opening specific, actionable UX issues without any code is a high-quality contribution. Once you've made several contributions, answer questions in the community channel, review newcomer PRs, and help onboard the next wave of contributors. Maintainers notice this more than they notice individual PRs.</p>
+</div>
+</section>
+
+<!-- ════════════ MODULE 06 ════════════ -->
+<section class="ms" id="module-6" data-module="6">
+<div class="c">
+<div class="mey">Module 06</div>
+<h2 class="mt">Communication &amp; Etiquette</h2>
+<p class="mi">Technical skills get you a merged PR. Communication skills get you trusted with maintainer responsibilities. OSS spans cultures, languages, time zones, and experience levels. Written asynchronous communication is harder than most people realise until they get it wrong.</p>
+
+<h3 class="st" id="s6-coc">6.1 The Code of Conduct</h3>
+<p>Not boilerplate — the community's binding social contract. Violating it, even unintentionally, can result in a ban from a project you've invested months in. Most common unintentional violations: <strong>dismissive language</strong> ("why hasn't this obvious bug been fixed?"), <strong>tone blindness</strong> in writing (what sounds direct to you sounds harsh to someone reading in a second language at midnight), and <strong>treating code review as personal</strong> ("your code is messy" vs "this function is hard to follow — consider extracting X"). The distinction matters profoundly in how feedback lands.</p>
+
+<h3 class="st" id="s6-async">6.2 Async Communication Principles</h3>
+<p>Open source runs asynchronously. Most maintainers are in different time zones. The cost of an incomplete question isn't 30 seconds — it's 24 hours per round trip. Every message must be self-contained and complete.</p>
+<div class="twoc fis">
+  <div class="ibox"><div class="ibox-t" style="color:var(--fk)">❌ Never write this</div><p style="font-style:italic">"Hi, I'm having an issue with the database connection. Can you help?"</p><p style="margin-top:.5rem">This takes 4 exchanges over 4 days before anyone can help: "What error?", "What OS?", "What version?", "What did you try?"</p></div>
+  <div class="ibox"><div class="ibox-t" style="color:var(--up)">✓ Write this instead</div><p style="font-style:italic">"Getting <code>connection refused</code> on Postgres running tests locally. OS: Ubuntu 22.04, version: v2.3.1. Tried: checking pg_hba.conf, reinstalling client. Full error: [paste]. What should I check?"</p></div>
+</div>
+<p>Also: don't open with "Hi, can I ask a question?" and wait. Ask the complete question immediately on the first message. Every waiting message forces a 24-hour round trip. (See <a href="https://nohello.net" target="_blank">nohello.net</a>)</p>
+
+<h3 class="st" id="s6-review">6.3 Responding to PR Feedback</h3>
+<pre># Productive responses to review comments:
+
+"Fair point — I'll refactor this in the next commit."
+→ Shows you're listening, not defensive.
+
+"I considered [alternative] but chose [your approach] because [reason].
+Does that reasoning hold up, or should I reconsider?"
+→ Professional pushback that invites dialogue.
+
+"Could you clarify what you mean by 'not idiomatic here'?
+I want to match the convention throughout."
+→ Treats rejection as a learning opportunity.
+
+"I won't be able to continue this for 3 weeks — feel free to reassign."
+→ Respectful when life happens. Far better than disappearing.</pre>
+
+<h3 class="st" id="s6-ping">6.4 When to Ping Maintainers</h3>
+<p>Wait <strong>at least 2 weeks</strong> before following up on an unanswered issue or PR. When you do, be brief: "Bumping this — happy to make any changes needed." Don't re-explain the whole issue. Don't express frustration. Maintainers are often volunteers — pressure creates resentment, not faster responses.</p>
+
+<h3 class="st" id="s6-ai">6.5 AI Contributions in 2026</h3>
+<div class="cal wrn fi"><div class="cal-t">⚠️ Check the project's AI policy BEFORE using any AI tools</div><p>Some projects (security-sensitive, or concerned about copyright provenance) explicitly prohibit AI-generated contributions. Others require disclosure. Check CONTRIBUTING.md for AI guidance before using Copilot, ChatGPT, or Claude on any contribution. Even where AI is allowed: reviewers will ask about implementation choices. "The AI wrote it" closes the PR. Use AI to accelerate work you understand — not to generate work you'll submit without understanding it.</p></div>
+
+<h3 class="st" id="s6-rejection">6.6 Handling Rejection</h3>
+<p>Your PR will sometimes be closed without merging. Common reasons: "not aligned with our roadmap," "we're building this differently," "the approach doesn't fit our architecture." None of these are personal. Maintainers close more PRs than they merge — that's their job. Ask for a brief explanation if none was given, thank them for their time, and move on. There are 420 million repositories on GitHub.</p>
+</div>
+</section>
+
+<!-- ════════════ MODULE 07 ════════════ -->
+<section class="ms" id="module-7" data-module="7">
+<div class="c">
+<div class="mey">Module 07</div>
+<h2 class="mt">Level Up</h2>
+<p class="mi">OSS contribution has levels beyond "has merged a PR." This module covers how to go from contributor to maintainer, and the structured programs in 2026 that will pay you, mentor you, and build your professional network while you contribute.</p>
+
+<h3 class="st" id="s7-path">7.1 The Contributor Path</h3>
+<div class="cpath fi">
+  <div class="cpstep"><div class="cpico" style="background:var(--sf2)">👀</div><div class="cpn">Observer</div><div class="cph">Reading code, opening issues</div></div>
+  <div class="cpstep"><div class="cpico" style="background:var(--up-f)">🔧</div><div class="cpn">Contributor</div><div class="cph">Merged PRs; trusted for code</div></div>
+  <div class="cpstep"><div class="cpico" style="background:var(--cm-f)">🔍</div><div class="cpn">Reviewer</div><div class="cph">Invited to review others' PRs</div></div>
+  <div class="cpstep"><div class="cpico" style="background:var(--gd-f)">⚡</div><div class="cpn">Committer</div><div class="cph">Push/merge access</div></div>
+  <div class="cpstep"><div class="cpico" style="background:var(--fk-f)">🛡️</div><div class="cpn">Maintainer</div><div class="cph">Sets direction; owns quality</div></div>
+</div>
+<p>Promotion is earned through: consistent quality code over months (not days), good judgment in issue discussions, helping other contributors without being asked, and staying engaged through the project's difficult periods. When you've made significant contributions, it's appropriate to ask directly: "I've contributed for 6 months and would love to be more formally involved. What would that look like for this project?" Most maintainers are relieved to find reliable contributors wanting more responsibility.</p>
+
+<h3 class="st" id="s7-programs">7.2 Paid Programs — Active in 2026</h3>
+<div class="prog fis">
+  <div class="pcard">
+    <div class="phead"><div class="pname">Google Summer of Code</div><div class="pstip">$1,650–$6,600</div></div>
+    <div class="pdesc">22-year-old program. 12-week coding projects with an assigned mentor. GSoC 2026 ran May–August with 184 participating organisations and 1,156 contributors. GSoC 2027 prep: start contributing to target organisations by December 2026 — applications open January 2027.</div>
+    <div class="pmeta"><span class="ptag">📅 Annual (May–Aug)</span><span class="ptag">🌐 Fully remote</span><span class="ptag">🎓 18+ required</span></div>
+    <a class="plink" href="https://summerofcode.withgoogle.com" target="_blank">summerofcode.withgoogle.com →</a>
+  </div>
+  <div class="pcard">
+    <div class="phead"><div class="pname">Outreachy</div><div class="pstip">$7,000</div></div>
+    <div class="pdesc">3-month paid internship for people underrepresented in tech. Runs twice yearly. <strong>December 2026 cohort</strong>: applications open approximately September 2026. No CS degree required. Includes $500 travel stipend. Strong alumni network that actively helps participants find jobs.</div>
+    <div class="pmeta"><span class="ptag">📅 Twice yearly</span><span class="ptag">♀️ Diversity-focused</span><span class="ptag">📝 Dec 2026: apply Sep 2026</span></div>
+    <a class="plink" href="https://outreachy.org" target="_blank">outreachy.org →</a>
+  </div>
+  <div class="pcard">
+    <div class="phead"><div class="pname">LFX Mentorship</div><div class="pstip">Stipend (region-based)</div></div>
+    <div class="pdesc">Linux Foundation mentorship — 3 terms per year covering Kubernetes, CNCF projects, Linux kernel, and 100+ others. <strong>Fall 2026</strong>: September 7 – November 27. Application window: August 3–18, 2026. Mentorship with engineers at Red Hat, VMware, Google.</div>
+    <div class="pmeta"><span class="ptag">📅 3 terms/year</span><span class="ptag">🔧 Fall 2026: Sep–Nov</span><span class="ptag">📝 Apply Aug 3–18</span></div>
+    <a class="plink" href="https://mentorship.lfx.linuxfoundation.org" target="_blank">lfx.linuxfoundation.org →</a>
+  </div>
+  <div class="pcard">
+    <div class="phead"><div class="pname">Hacktoberfest 2026</div><div class="pstip">Digital Reward</div></div>
+    <div class="pdesc">DigitalOcean's annual October event. Contribute 4 accepted PRs to participating repos during October 1–31. Hundreds of projects prepare beginner-friendly issues specifically for this month. Most accessible entry point to OSS contribution — massive community, low pressure, best first event.</div>
+    <div class="pmeta"><span class="ptag">📅 October 1–31, 2026</span><span class="ptag">🏆 4 merged PRs = reward</span><span class="ptag">📝 Register early October</span></div>
+    <a class="plink" href="https://hacktoberfest.com" target="_blank">hacktoberfest.com →</a>
+  </div>
+</div>
+
+<div class="cal tip fi">
+  <div class="cal-t">💡 How to prepare for paid programs</div>
+  <p>Both GSoC and Outreachy require contributions to the project <em>before</em> your application is evaluated. For GSoC 2027: begin contributing to target organisations by December 2026. For Outreachy December 2026 cohort: contribution period starts September 2026 before final selection. Begin researching projects and making contributions 2–3 months before application deadlines — not 2 weeks before.</p>
+</div>
+</div>
+</section>
+
+<!-- ════════════ MODULE 08 ════════════ -->
+<section class="ms" id="module-8" data-module="8">
+<div class="c">
+<div class="mey">Module 08</div>
+<h2 class="mt">Toolkit</h2>
+<p class="mi">Ready-to-use templates, checklists, a complete glossary, essential links, and a command reference. Bookmark this module — everything you need without re-reading the full guide.</p>
+
+<h3 class="st" id="s8-templates">8.1 Bug Report Template</h3>
+<div class="tbl2 fi">
+<div class="thdr"><span class="ttl">bug-report-template.md</span><button class="cbtn" onclick="copyTpl(this,'tp3')">Copy</button></div>
+<div class="tbody" id="tp3">## Bug Report
+
+### What's broken?
+<!-- One sentence: expected behaviour vs actual behaviour -->
+
+### Steps to Reproduce
+1.
+2.
+3.
+<!-- Specific enough that a stranger can follow exactly -->
+
+### Expected Behaviour
+<!-- What should happen? -->
+
+### Actual Behaviour
+<!-- What actually happened? -->
+
+### Error / Stack Trace
+```
+paste full error here
+```
+
+### Environment
+- OS: [e.g. Ubuntu 22.04, macOS 14.1, Windows 11]
+- Language/Runtime: [e.g. Node 20.x, Python 3.12, Go 1.23]
+- Project version or commit: [e.g. v2.3.1 or git sha abc1234]
+- Key dependency versions:
+
+### Minimal Reproduction
+<!-- Smallest code that shows the problem. A GitHub repo link is ideal. -->
+
+### Possible Fix (optional)
+<!-- If you have a hypothesis about the cause, share it --></div>
+</div>
+
+<h3 class="st" id="s8-checklists">8.2 Checklists</h3>
+<h4 class="sst">Pre-Contribution Checklist</h4>
+<ul class="cl">
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Read the full README — understand the project and its purpose</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Read CONTRIBUTING.md — note CLA requirements, test expectations, style rules</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Read CODE_OF_CONDUCT.md</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Joined community channel and read 2 weeks of history</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Checked existing issues — confirmed no duplicate</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Created proposal issue OR found and claimed existing issue</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Received maintainer confirmation to proceed</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Forked the repo and cloned my fork locally</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Added upstream remote: <code>git remote add upstream [url]</code></span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Created feature branch — NOT working on main</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Built the project successfully from scratch</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">ALL existing tests pass before I touch anything</span></li>
+</ul>
+<h4 class="sst">Pre-PR Checklist</h4>
+<ul class="cl">
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Changes address exactly one issue or concern</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Code matches project naming, style, and formatting conventions</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Linter and formatter run and passing</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Tests written for the new behaviour</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Full test suite passes — all existing tests still green</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Commit messages follow Conventional Commits format</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">PR description uses the template (what, why, how, testing)</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">PR links to the issue: "Closes #NNN"</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Fork is up to date with upstream/main — no conflicts</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">Manual testing done in addition to automated tests</span></li>
+  <li class="cli"><span class="clck" onclick="toggleCk(this)">✓</span><span class="cltx">No debug code, console.log, or TODO comments left in</span></li>
+</ul>
+
+<h3 class="st" id="s8-glossary">8.3 Glossary</h3>
+<div class="gg">
+  <div class="gi"><div class="gt">Upstream</div><div class="gd2">The original repository you forked from. It's the source of truth. You sync FROM upstream, you PR TO upstream. Changes flow upstream → your fork → local.</div></div>
+  <div class="gi"><div class="gt">Fork</div><div class="gd2">Your personal copy of a repository on GitHub. Changes in your fork don't affect the original until your PR is reviewed and merged.</div></div>
+  <div class="gi"><div class="gt">Pull Request (PR)</div><div class="gd2">A request to merge your changes from your fork/branch into the target repo. The primary unit of OSS contribution. Every contribution goes through a PR.</div></div>
+  <div class="gi"><div class="gt">Maintainer</div><div class="gd2">A trusted contributor with merge access. Responsible for code quality, project direction, community health, and deciding what gets merged.</div></div>
+  <div class="gi"><div class="gt">CONTRIBUTING.md</div><div class="gd2">File in repo root defining how to contribute — setup, coding standards, test requirements, PR process, CLA info. Read this before every new project. Non-negotiable.</div></div>
+  <div class="gi"><div class="gt">Code of Conduct (CoC)</div><div class="gd2">Community standards document defining expected and prohibited behaviour. Applies to all communication channels including issues, PRs, Discord, and events.</div></div>
+  <div class="gi"><div class="gt">Copyleft</div><div class="gd2">License property requiring derivatives to be released under the same license. GPL and AGPL are copyleft. "Viral" — the license propagates to derivative works.</div></div>
+  <div class="gi"><div class="gt">Permissive License</div><div class="gd2">License with minimal restrictions. Use, modify, distribute — even keep modifications private. MIT and Apache 2.0 are the most common permissive licenses.</div></div>
+  <div class="gi"><div class="gt">Good First Issue</div><div class="gd2">GitHub label maintainers add to issues suitable for newcomers. Usually well-scoped, clearly explained, and in lower-risk areas of the codebase. Your first filter when looking for tasks.</div></div>
+  <div class="gi"><div class="gt">Proposal Issue</div><div class="gd2">An issue you open describing a change you want to implement — before writing any code. Validates alignment with project goals before you invest time in implementation.</div></div>
+  <div class="gi"><div class="gt">Conventional Commits</div><div class="gd2">Commit message spec: type(scope): description. Enables automated changelogs, semantic versioning. Types: feat, fix, docs, test, refactor, perf, ci, chore. See conventionalcommits.org</div></div>
+  <div class="gi"><div class="gt">Atomic Commit</div><div class="gd2">A commit containing exactly one logical change. Makes history readable, simplifies code review, enables precise git bisect. If you need "and" to describe a commit, split it.</div></div>
+  <div class="gi"><div class="gt">Draft PR</div><div class="gd2">A PR marked in-progress via GitHub's Draft feature. "Not ready to merge, but please comment on the approach." Use to validate direction before full implementation.</div></div>
+  <div class="gi"><div class="gt">CI/CD</div><div class="gd2">Continuous Integration/Deployment. Automated pipelines that run tests, linting, security scans on every PR. Your PR must pass CI before most maintainers will even look at it.</div></div>
+  <div class="gi"><div class="gt">Rebase</div><div class="gd2">Replaying your commits on top of another branch's latest tip. Preferred over merge for feature branches — keeps a clean, linear history without "Merge commit" noise.</div></div>
+  <div class="gi"><div class="gt">Squash</div><div class="gd2">Combining multiple commits into one. Common when merging PRs to keep main branch history clean. Your 15 "WIP" commits become one polished conventional commit.</div></div>
+  <div class="gi"><div class="gt">CLA</div><div class="gd2">Contributor License Agreement. Legal document some projects (especially corporate-backed) require before accepting contributions. Grants the project rights to use your code.</div></div>
+  <div class="gi"><div class="gt">SemVer</div><div class="gd2">Semantic Versioning. Format: MAJOR.MINOR.PATCH. Breaking changes: MAJOR. New backwards-compatible features: MINOR. Bug fixes: PATCH. Conventional Commits automates this.</div></div>
+  <div class="gi"><div class="gt">BDFL</div><div class="gd2">Benevolent Dictator for Life. One person has final authority over all project decisions. Common in projects started by a single creator. Example: Linus Torvalds for Linux.</div></div>
+  <div class="gi"><div class="gt">OSI</div><div class="gd2">Open Source Initiative. Defines and certifies what qualifies as an open source license. Their list of approved licenses is the industry standard. See opensource.org/licenses</div></div>
+  <div class="gi"><div class="gt">Stale Issue/PR</div><div class="gd2">An issue or PR with no activity for an extended period (30–90 days). Many projects use bots to auto-close stale items. Keep communication active to avoid auto-closure.</div></div>
+  <div class="gi"><div class="gt">Triage</div><div class="gd2">Reviewing incoming issues — confirming bugs are reproducible, adding labels, requesting missing info, identifying duplicates, closing resolved items. No code required.</div></div>
+  <div class="gi"><div class="gt">i18n / l10n</div><div class="gd2">Internationalisation (software designed for multiple languages) and Localisation (translating for a specific region). High-value contribution type requiring no coding skill.</div></div>
+  <div class="gi"><div class="gt">Monorepo</div><div class="gd2">Single repository containing multiple packages or projects. Common at large companies (Google, Meta) and major frameworks (Next.js, Babel). Complex to navigate as a beginner.</div></div>
+  <div class="gi"><div class="gt">OpenSSF Scorecard</div><div class="gd2">Automated security health tool. Scores any public repo on branch protection, tests, vulnerability reporting. Use to evaluate project quality before contributing. See scorecard.dev</div></div>
+  <div class="gi"><div class="gt">SPDX Identifier</div><div class="gd2">Machine-readable license ID. Examples: MIT, Apache-2.0, GPL-3.0-only. Used in Software Bill of Materials (SBOM) and automated license compliance tools.</div></div>
+  <div class="gi"><div class="gt">Cherry-pick</div><div class="gd2">Applying a specific commit from one branch to another. Used for backporting fixes to older release branches without merging the full feature branch.</div></div>
+  <div class="gi"><div class="gt">Help Wanted</div><div class="gd2">GitHub label indicating maintainers want community help — usually for tasks outside their expertise or capacity. Often more complex than "good first issue."</div></div>
+</div>
+
+<h3 class="st" id="s8-links">8.4 Essential Links</h3>
+<div class="lg2">
+  <a class="lcard" href="https://choosealicense.com" target="_blank"><div class="lc-n">Choose a License</div><div class="lc-u">choosealicense.com</div><div class="lc-d">GitHub's interactive license picker. Side-by-side comparisons with plain-English explanations.</div></a>
+  <a class="lcard" href="https://tldrlegal.com" target="_blank"><div class="lc-n">tl;drLegal</div><div class="lc-u">tldrlegal.com</div><div class="lc-d">"Can / Cannot / Must" summaries for every major OSS license. Great quick reference.</div></a>
+  <a class="lcard" href="https://conventionalcommits.org" target="_blank"><div class="lc-n">Conventional Commits</div><div class="lc-u">conventionalcommits.org</div><div class="lc-d">Official spec for structured commit messages. Spec, examples, tooling integrations.</div></a>
+  <a class="lcard" href="https://goodfirstissue.dev" target="_blank"><div class="lc-n">Good First Issue</div><div class="lc-u">goodfirstissue.dev</div><div class="lc-d">Curated beginner issues across hundreds of active repos. Filter by language.</div></a>
+  <a class="lcard" href="https://up-for-grabs.net" target="_blank"><div class="lc-n">Up For Grabs</div><div class="lc-u">up-for-grabs.net</div><div class="lc-d">Projects explicitly tagging tasks for new contributors. Filterable by tech stack.</div></a>
+  <a class="lcard" href="https://codetriage.com" target="_blank"><div class="lc-n">CodeTriage</div><div class="lc-u">codetriage.com</div><div class="lc-d">Daily email with issues from repos you follow. Great for building a consistent habit.</div></a>
+  <a class="lcard" href="https://summerofcode.withgoogle.com" target="_blank"><div class="lc-n">Google Summer of Code</div><div class="lc-u">summerofcode.withgoogle.com</div><div class="lc-d">$1,650–$6,600. 12-week mentored contributions. GSoC 2027 prep starts Dec 2026.</div></a>
+  <a class="lcard" href="https://outreachy.org" target="_blank"><div class="lc-n">Outreachy</div><div class="lc-u">outreachy.org</div><div class="lc-d">$7,000 for 3 months. Underrepresented contributors. Dec 2026 cohort: apply Sep 2026.</div></a>
+  <a class="lcard" href="https://mentorship.lfx.linuxfoundation.org" target="_blank"><div class="lc-n">LFX Mentorship</div><div class="lc-u">lfx.linuxfoundation.org</div><div class="lc-d">3 terms/year. Fall 2026: Sep–Nov. Apply Aug 3–18. 100+ LF projects.</div></a>
+  <a class="lcard" href="https://hacktoberfest.com" target="_blank"><div class="lc-n">Hacktoberfest 2026</div><div class="lc-u">hacktoberfest.com</div><div class="lc-d">October 1–31. 4 merged PRs = digital reward. Best first-timer OSS event.</div></a>
+  <a class="lcard" href="https://scorecard.dev" target="_blank"><div class="lc-n">OpenSSF Scorecard</div><div class="lc-u">scorecard.dev</div><div class="lc-d">Security health check for any public repo. Use before committing to a project.</div></a>
+  <a class="lcard" href="https://nohello.net" target="_blank"><div class="lc-n">No Hello</div><div class="lc-u">nohello.net</div><div class="lc-d">Why async communication requires complete messages — not "hi" then waiting for a reply.</div></a>
+</div>
+
+<h3 class="st" id="s8-commands">8.5 Command Reference Card</h3>
+<pre># ── SETUP ─────────────────────────────────────────
+git clone git@github.com:YOU/REPO.git   # clone your fork
+git remote add upstream URL              # add upstream remote
+git remote -v                            # verify both remotes
+
+# ── DAILY WORKFLOW ─────────────────────────────────
+git fetch upstream                       # download upstream changes
+git checkout main
+git merge upstream/main                  # sync your main
+git push origin main                     # update fork on GitHub
+git checkout -b type/issue-description   # new feature branch
+git status                               # see changed files
+git diff --staged                        # review what's staged
+git add -p                               # stage interactively (recommended)
+git commit -m "feat(scope): description" # conventional commit
+git push origin feat/your-feature        # push to your fork
+
+# ── COMMIT CLEANUP ─────────────────────────────────
+git rebase -i HEAD~3                     # interactive rebase last 3 commits
+git commit --amend --no-edit             # add to last commit without new message
+git reset HEAD~1 --mixed                 # undo last commit, keep changes unstaged
+
+# ── BEFORE OPENING PR ──────────────────────────────
+git rebase upstream/main                 # replay commits on latest upstream
+npm test  |  go test ./...  |  pytest    # ALL tests must pass
+
+# ── AFTER MERGE ────────────────────────────────────
+git checkout main
+git fetch upstream && git merge upstream/main
+git push origin main
+git branch -d feat/your-feature
+git push origin --delete feat/your-feature
+
+# ── GITHUB CLI ─────────────────────────────────────
+gh pr create                             # create PR from terminal
+gh pr checkout 42                        # check out PR #42 locally
+gh issue list --label "good first issue" # find beginner issues
+gh repo fork OWNER/REPO --clone          # fork + clone in one command
+gh pr status                             # see your open PRs</pre>
+</div>
+</section>
+
+</div><!-- /#mw -->
+
+<footer>
+  <p>Open Source Mastery · 2026 Edition · <a href="https://choosealicense.com" target="_blank">choosealicense.com</a> · <a href="https://conventionalcommits.org" target="_blank">conventionalcommits.org</a> · <a href="https://goodfirstissue.dev" target="_blank">goodfirstissue.dev</a></p>
+  <p style="margin-top:.5rem;font-size:.75rem;opacity:.65">The best time to make your first contribution was a year ago. The second best time is now.</p>
+</footer>
+
+<button id="stbtn" aria-label="Back to top">
+  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <polyline points="18 15 12 9 6 15"/>
+  </svg>
+</button>
+
+<!-- ══════════════════════ JAVASCRIPT ══════════════════════ -->
+<script>
+/* ── NAV DATA ── */
+const MODS = [
+  { id:0, num:'00', name:'Introduction',       target:'intro',    subs:[{l:'What is Open Source?',t:'what-is-oss'},{l:'Four Freedoms',t:'s0-freedoms'},{l:'History',t:'s0-history'},{l:'Learning Paths',t:'s0-paths'}] },
+  { id:1, num:'01', name:'Foundations',         target:'module-1', subs:[{l:'License Landscape',t:'s1-licenses'},{l:'Governance Models',t:'s1-governance'},{l:'Why Contribute?',t:'s1-why'}] },
+  { id:2, num:'02', name:'Toolchain Setup',     target:'module-2', subs:[{l:'Fork Triangle',t:'s2-triangle'},{l:'Git Commands',t:'s2-commands'},{l:'Branch Strategy',t:'s2-branches'},{l:'Power Tools',t:'s2-tools'}] },
+  { id:3, num:'03', name:'Finding Projects',    target:'module-3', subs:[{l:'5 Filters',t:'s3-filters'},{l:'Health Checklist',t:'s3-health'},{l:'Red Flags',t:'s3-redflags'},{l:'Discovery Platforms',t:'s3-discovery'}] },
+  { id:4, num:'04', name:'Lifecycle',           target:'module-4', subs:[{l:'Phase 0 — Due Diligence',t:'s4-phase0'},{l:'Phase 1 — The Issue',t:'s4-phase1'},{l:'Phase 2 — Local Setup',t:'s4-phase2'},{l:'Phase 3 — Implementation',t:'s4-phase3'},{l:'Phase 4 — Perfect Commit',t:'s4-phase4'},{l:'Phase 5 — Perfect PR',t:'s4-phase5'},{l:'Phase 6 — Review',t:'s4-phase6'},{l:'Phase 7 — After Merge',t:'s4-phase7'}] },
+  { id:5, num:'05', name:'Beyond Code',         target:'module-5', subs:[{l:'Documentation',t:'s5-docs'},{l:'Issue Triage',t:'s5-triage'},{l:'Translations',t:'s5-translation'},{l:'Design & Community',t:'s5-design'}] },
+  { id:6, num:'06', name:'Communication',       target:'module-6', subs:[{l:'Code of Conduct',t:'s6-coc'},{l:'Async Principles',t:'s6-async'},{l:'PR Feedback',t:'s6-review'},{l:'AI in 2026',t:'s6-ai'}] },
+  { id:7, num:'07', name:'Level Up',            target:'module-7', subs:[{l:'Contributor Path',t:'s7-path'},{l:'Paid Programs 2026',t:'s7-programs'}] },
+  { id:8, num:'08', name:'Toolkit',             target:'module-8', subs:[{l:'Templates',t:'s8-templates'},{l:'Checklists',t:'s8-checklists'},{l:'Glossary',t:'s8-glossary'},{l:'Essential Links',t:'s8-links'},{l:'Command Reference',t:'s8-commands'}] },
+];
+
+/* ── BUILD SIDEBAR ── */
+const gnav = document.getElementById('gnav');
+MODS.forEach((m, idx) => {
+  const isLast = idx === MODS.length - 1;
+  const wrap = document.createElement('div');
+
+  const mod = document.createElement('div');
+  mod.className = 'gmod';
+  mod.id = 'nav-' + m.target;
+  mod.setAttribute('data-target', m.target);
+  mod.innerHTML = `<div class="gcol"><div class="gdot" id="dot-${m.target}"></div>${!isLast?'<div class="gline"></div>':''}</div><div class="gbody"><div class="gnum">${m.num}</div><div class="gname">${m.name}</div></div>`;
+  mod.addEventListener('click', () => { goTo(m.target); closeSB(); });
+
+  const subs = document.createElement('div');
+  subs.className = 'gsubs';
+  m.subs.forEach(s => {
+    const sub = document.createElement('div');
+    sub.className = 'gsub';
+    sub.textContent = s.l;
+    sub.setAttribute('data-sid', s.t);
+    sub.addEventListener('click', e => { e.stopPropagation(); goTo(s.t); closeSB(); });
+    subs.appendChild(sub);
+  });
+
+  wrap.appendChild(mod);
+  wrap.appendChild(subs);
+  gnav.appendChild(wrap);
+});
+
+function goTo(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+window.scrollTo2 = goTo;
+
+/* ── PROGRESS BAR ── */
+const prog = document.getElementById('prog');
+window.addEventListener('scroll', () => {
+  const d = document.documentElement;
+  prog.style.width = Math.min(window.scrollY / (d.scrollHeight - d.clientHeight) * 100, 100) + '%';
+}, { passive:true });
+
+/* ── SCROLL TOP ── */
+const stbtn = document.getElementById('stbtn');
+window.addEventListener('scroll', () => stbtn.classList.toggle('vis', window.scrollY > 500), { passive:true });
+stbtn.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+/* ── THEME ── */
+const html = document.documentElement;
+const moon = document.getElementById('imoon');
+const sun = document.getElementById('isun');
+function applyTheme(t) {
+  html.setAttribute('data-theme', t);
+  moon.style.display = t === 'dark' ? 'block' : 'none';
+  sun.style.display  = t === 'light'? 'block' : 'none';
+  localStorage.setItem('osm-t', t);
+}
+applyTheme(localStorage.getItem('osm-t') || 'dark');
+document.getElementById('tmbtn').addEventListener('click', () =>
+  applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+/* ── HAMBURGER ── */
+const sb = document.getElementById('sb');
+const ov = document.getElementById('ov');
+function openSB()  { sb.classList.add('open');  ov.classList.add('on'); }
+function closeSB() { sb.classList.remove('open'); ov.classList.remove('on'); }
+document.getElementById('hmbtn').addEventListener('click', () => sb.classList.contains('open') ? closeSB() : openSB());
+ov.addEventListener('click', closeSB);
+
+/* ── SCROLLSPY ── */
+const sections = document.querySelectorAll('[data-module]');
+const navMods = document.querySelectorAll('.gmod');
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    navMods.forEach(n => n.classList.toggle('act', n.getAttribute('data-target') === id));
+  });
+}, { rootMargin:'-15% 0px -70% 0px', threshold:0 });
+sections.forEach(s => spy.observe(s));
+
+/* ── ANIMATIONS — JS stagger, no nth-child limit ── */
+const anim = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    if (el.classList.contains('fis')) {
+      Array.from(el.children).forEach((child, i) => {
+        setTimeout(() => { child.style.opacity = '1'; child.style.transform = 'translateY(0)'; }, i * 70);
+      });
+    }
+    el.classList.add('vis');
+    anim.unobserve(el);
+  });
+}, { threshold:0.04, rootMargin:'0px 0px -30px 0px' });
+document.querySelectorAll('.fi, .fis').forEach(el => anim.observe(el));
+
+/* ── CHECKLIST ── */
+function toggleCk(ck) { ck.closest('.cli').classList.toggle('done'); }
+
+/* ── COPY TEMPLATES ── */
+function copyTpl(btn, id) {
+  const txt = (document.getElementById(id)?.textContent || '').trim();
+  const do_copy = () => {
+    btn.textContent = '✓ Copied'; btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2000);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(do_copy).catch(() => {});
+  } else {
+    const ta = Object.assign(document.createElement('textarea'), { value:txt, style:'position:fixed;opacity:0' });
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta); do_copy();
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   COMPREHENSIVE SEARCH
+   Portal approach: fixed div OUTSIDE header stacking context.
+   Searches headings, paragraphs, list items, glossary, steps,
+   programs, table cells, link cards.
+══════════════════════════════════════════════════════ */
+const si   = document.getElementById('si');
+const sw   = document.getElementById('sw');
+const sp   = document.getElementById('sp');
+let idx    = [];
+let actI   = -1;
+
+function buildIdx() {
+  idx = [];
+  const seen = new Set();
+
+  const addEntry = (title, snippet, type, mod, el, priority) => {
+    const k = title.slice(0,60) + type;
+    if (seen.has(k)) return;
+    seen.add(k);
+    idx.push({ title, snippet: (snippet||'').replace(/\s+/g,' ').slice(0,110), type, mod, el, priority });
+  };
+
+  const modName = el => {
+    const s = el.closest('[data-module]');
+    const id = s ? parseInt(s.getAttribute('data-module')) : 0;
+    return MODS.find(m => m.id === id)?.name || 'Intro';
+  };
+
+  const prevHeading = el => {
+    let p = el.previousElementSibling;
+    while (p) { if (['H2','H3','H4'].includes(p.tagName)) return p; p = p.previousElementSibling; }
+    return el.closest('[data-module]')?.querySelector('h2') || null;
+  };
+
+  /* 1. Headings */
+  document.querySelectorAll('h2,h3,h4').forEach(h => {
+    const title = h.textContent.trim();
+    if (!title) return;
+    let snip = '';
+    let sib = h.nextElementSibling;
+    while (sib && !['H2','H3','H4'].includes(sib.tagName)) {
+      const t = sib.textContent.trim();
+      if (t.length > 20) { snip = t; break; }
+      sib = sib.nextElementSibling;
+    }
+    addEntry(title, snip, 'section', modName(h), h, 4);
+  });
+
+  /* 2. Paragraphs */
+  document.querySelectorAll('.ms p, #intro p, .ossbox p').forEach(p => {
+    const text = p.textContent.trim();
+    if (text.length < 40) return;
+    const h = prevHeading(p);
+    addEntry(h?.textContent?.trim() || '', text, 'content', modName(p), h || p, 1);
+  });
+
+  /* 3. List items */
+  document.querySelectorAll('.ms li, #intro li').forEach(li => {
+    const text = li.textContent.trim();
+    if (text.length < 20) return;
+    const h = prevHeading(li.closest('ul,ol') || li);
+    addEntry(h?.textContent?.trim() || '', text, 'list', modName(li), h || li, 1);
+  });
+
+  /* 4. Glossary */
+  document.querySelectorAll('.gt').forEach(gt => {
+    const def = gt.nextElementSibling?.textContent?.trim() || '';
+    addEntry(gt.textContent.trim(), def, 'glossary', 'Toolkit', gt, 3);
+  });
+
+  /* 5. Step titles */
+  document.querySelectorAll('.st2').forEach(st => {
+    const desc = st.nextElementSibling?.textContent?.trim() || '';
+    addEntry(st.textContent.trim(), desc, 'step', modName(st), st, 2);
+  });
+
+  /* 6. Program names */
+  document.querySelectorAll('.pname').forEach(pn => {
+    const desc = pn.closest('.pcard')?.querySelector('.pdesc')?.textContent?.trim() || '';
+    addEntry(pn.textContent.trim(), desc, 'program', 'Level Up', pn, 2);
+  });
+
+  /* 7. Link cards */
+  document.querySelectorAll('.lcard').forEach(lc => {
+    const name = lc.querySelector('.lc-n')?.textContent?.trim() || '';
+    const desc = lc.querySelector('.lc-d')?.textContent?.trim() || '';
+    addEntry(name, desc, 'link', modName(lc), lc, 2);
+  });
+
+  /* 8. Table first cells */
+  document.querySelectorAll('td:first-child').forEach(td => {
+    const text = td.textContent.trim();
+    if (text.length < 2) return;
+    const row = td.closest('tr')?.textContent?.replace(/\s+/g,' ').trim() || '';
+    addEntry(text, row, 'table', modName(td), td, 1);
+  });
+}
+
+const TC = { section:'var(--up)', glossary:'var(--cm)', step:'var(--gd)', program:'var(--fk)', content:'var(--txm)', list:'var(--txm)', link:'var(--up)', table:'var(--txm)' };
+
+function hl(text, q) {
+  if (!q || !text) return text || '';
+  return text.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi'), '<mark>$1</mark>');
+}
+
+function posPortal() {
+  const r = sw.getBoundingClientRect();
+  sp.style.left  = r.left + 'px';
+  sp.style.top   = (r.bottom + 6) + 'px';
+  sp.style.width = Math.max(r.width, 300) + 'px';
+}
+
+function renderSearch(q) {
+  if (!q || q.length < 2) { sp.classList.remove('open'); actI = -1; return; }
+  const lo = q.toLowerCase();
+
+  const scored = idx.map(item => {
+    let sc = 0;
+    const tl = item.title.toLowerCase();
+    const sl = item.snippet.toLowerCase();
+    if (tl === lo)          sc += 20;
+    else if (tl.startsWith(lo)) sc += 12;
+    else if (tl.includes(lo))   sc += 8;
+    if (sl.includes(lo))    sc += 4;
+    sc += item.priority;
+    return { ...item, sc };
+  }).filter(i => i.sc > 0).sort((a,b) => b.sc - a.sc);
+
+  const seen2 = new Set();
+  const res = scored.filter(r => { if (seen2.has(r.el)) return false; seen2.add(r.el); return true; }).slice(0,9);
+
+  posPortal();
+  if (!res.length) {
+    sp.innerHTML = `<div class="sp-hdr">Search</div><div class="sp-empty">No results for "<strong>${q}</strong>"</div>`;
+    sp.classList.add('open'); return;
+  }
+
+  sp.innerHTML = `<div class="sp-hdr">${res.length} result${res.length!==1?'s':''} for "${q}"</div>` +
+    res.map((r,i) => `<div class="sri" data-i="${i}">
+      <div class="sri-t">${hl(r.title, q)}</div>
+      <div class="sri-m"><span class="sri-tp" style="color:${TC[r.type]||'var(--txm)'}">${r.type}</span>${r.mod}</div>
+      ${r.snippet ? `<div class="sri-sn">${hl(r.snippet, q)}</div>` : ''}
+    </div>`).join('');
+  sp.classList.add('open');
+  actI = -1;
+
+  sp.querySelectorAll('.sri').forEach((el, i) => {
+    el.addEventListener('click', () => {
+      res[i].el.scrollIntoView({ behavior:'smooth', block:'center' });
+      closeSearch();
+    });
+  });
+}
+
+function closeSearch() { sp.classList.remove('open'); si.value = ''; actI = -1; }
+
+function navResults(dir) {
+  const items = sp.querySelectorAll('.sri');
+  if (!items.length) return;
+  items[actI]?.classList.remove('act');
+  actI = (actI + dir + items.length) % items.length;
+  items[actI]?.classList.add('act');
+  items[actI]?.scrollIntoView({ block:'nearest' });
+}
+
+let stimer;
+si.addEventListener('input', () => { clearTimeout(stimer); stimer = setTimeout(() => renderSearch(si.value.trim()), 180); });
+si.addEventListener('keydown', e => {
+  if (!sp.classList.contains('open')) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); navResults(1); }
+  if (e.key === 'ArrowUp')   { e.preventDefault(); navResults(-1); }
+  if (e.key === 'Enter') { e.preventDefault(); sp.querySelector('.sri.act')?.click(); }
+  if (e.key === 'Escape') closeSearch();
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='k') { e.preventDefault(); si.focus(); si.select(); }
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#sw') && !e.target.closest('#sp')) closeSearch();
+});
+window.addEventListener('resize', () => { if (sp.classList.contains('open')) posPortal(); });
+
+/* Build index after full DOM render */
+setTimeout(buildIdx, 150);
+</script>
+</body>
+</html>
